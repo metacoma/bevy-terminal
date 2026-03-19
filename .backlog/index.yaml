@@ -1,0 +1,4 @@
+project: "bevy-terminal"
+description: "A terminal emulator using bevy as a renderer"
+timeline_weeks: 0
+phases: []

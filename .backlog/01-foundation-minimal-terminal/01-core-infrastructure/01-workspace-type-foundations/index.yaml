@@ -48,5 +48,6 @@ tasks:
       file: T005-implement-plugin-skeleton-with.todo
       id: T005
       priority: high
-      status: pending
+      status: in_progress
+      tags: []
       title: Implement plugin skeleton with system sets

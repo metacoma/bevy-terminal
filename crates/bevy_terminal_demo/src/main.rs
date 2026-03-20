@@ -1,7 +1,7 @@
 use bevy::asset::AssetPlugin;
 use bevy::prelude::*;
 use bevy_terminal::{
-    BevyTerminalPlugin, SpawnTerminal, Terminal, TerminalConfig, TerminalEvent, TerminalFocused,
+    BevyTerminalPlugin, SpawnTerminal, Terminal, TerminalConfig, TerminalExited, TerminalFocused,
 };
 
 fn main() {
@@ -52,51 +52,46 @@ fn auto_focus_terminal(
     }
 }
 
-/// Fade state for exit animation.
 struct ExitFade {
     timer: f32,
     duration: f32,
+    entity: Entity,
 }
 
-/// When the last terminal exits, fade the terminal to black and quit.
+/// When the last terminal exits, animate it shrinking away and quit.
 fn exit_on_terminal_close(
-    mut events: MessageReader<TerminalEvent>,
-    terminals: Query<(), With<Terminal>>,
+    exited_query: Query<Entity, (With<Terminal>, With<TerminalExited>)>,
     mut exit_state: Local<Option<ExitFade>>,
-    mut camera_query: Query<&mut Camera, With<Camera2d>>,
+    mut transform_query: Query<&mut Transform>,
     time: Res<Time>,
+    mut commands: Commands,
     mut exit: MessageWriter<AppExit>,
 ) {
-    // Check for child exit events to start fade.
-    for event in events.read() {
-        if matches!(event, TerminalEvent::ChildExited { .. }) {
-            if terminals.iter().count() <= 1 && exit_state.is_none() {
-                *exit_state = Some(ExitFade {
-                    timer: 0.0,
-                    duration: 0.6,
-                });
-            }
+    // Detect terminal exit — remove TerminalExited to prevent cleanup despawn.
+    if exit_state.is_none() {
+        if let Some(entity) = exited_query.iter().next() {
+            commands.entity(entity).remove::<TerminalExited>();
+            *exit_state = Some(ExitFade {
+                timer: 0.0,
+                duration: 0.5,
+                entity,
+            });
         }
     }
 
-    // Animate fade to black, then exit.
     if let Some(fade) = exit_state.as_mut() {
         fade.timer += time.delta_secs();
         let t = (fade.timer / fade.duration).clamp(0.0, 1.0);
-        // Ease-in-out cubic: smooth both entry and exit.
-        let t_smooth = if t < 0.5 {
-            4.0 * t * t * t
-        } else {
-            1.0 - (-2.0 * t + 2.0_f32).powi(3) / 2.0
-        };
 
-        // Fade clear color from transparent to black.
-        if let Ok(mut camera) = camera_query.single_mut() {
-            let fade_color = Color::srgba(0.0, 0.0, 0.0, t_smooth);
-            camera.clear_color = ClearColorConfig::Custom(fade_color);
+        // Ease-out cubic: fast start, smooth end.
+        let scale = 1.0 - t * t * t;
+
+        if let Ok(mut transform) = transform_query.get_mut(fade.entity) {
+            transform.scale = Vec3::splat(scale);
         }
 
         if t >= 1.0 {
+            commands.entity(fade.entity).despawn();
             exit.write(AppExit::Success);
         }
     }

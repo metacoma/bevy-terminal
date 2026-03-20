@@ -21,7 +21,7 @@ tasks:
       file: T002-add-phase-1-dependencies.todo
       id: T002
       priority: critical
-      status: in_progress
+      status: done
       tags: []
       title: Add Phase 1 dependencies
     - complexity: medium

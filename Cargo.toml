@@ -1,6 +1,14 @@
-[package]
-name = "bevy-terminal"
-version = "0.1.0"
-edition = "2024"
+[workspace]
+members = ["crates/bevy_terminal", "crates/bevy_terminal_demo"]
+resolver = "2"
 
-[dependencies]
+[workspace.dependencies]
+bevy = "0.18"
+alacritty_terminal = "0.25"
+crossbeam-channel = "0.5"
+bytemuck = { version = "1.25", features = ["derive"] }
+cosmic-text = "0.18"
+log = "0.4"
+thiserror = "2"
+parking_lot = "0.12"
+unicode-width = "0.2"

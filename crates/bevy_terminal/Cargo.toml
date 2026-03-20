@@ -1,0 +1,17 @@
+[package]
+name = "bevy_terminal"
+version = "0.1.0"
+edition = "2024"
+description = "A Bevy plugin for terminal emulation using alacritty_terminal"
+license = "Unlicense"
+
+[dependencies]
+bevy = { workspace = true }
+alacritty_terminal = { workspace = true }
+crossbeam-channel = { workspace = true }
+bytemuck = { workspace = true }
+cosmic-text = { workspace = true }
+log = { workspace = true }
+thiserror = { workspace = true }
+parking_lot = { workspace = true }
+unicode-width = { workspace = true }

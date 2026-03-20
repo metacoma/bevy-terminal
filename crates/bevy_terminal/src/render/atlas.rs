@@ -1,0 +1,401 @@
+use std::collections::HashMap;
+
+use bevy::prelude::*;
+use bevy::asset::RenderAssetUsages;
+use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
+use cosmic_text::{
+    Attrs, Buffer, Family, FontSystem, Metrics, Shaping, Style, SwashCache, SwashContent, Weight,
+};
+
+/// Key identifying a glyph variant in the atlas.
+#[derive(Hash, Eq, PartialEq, Clone, Copy, Debug)]
+pub struct GlyphKey {
+    pub character: char,
+    pub bold: bool,
+    pub italic: bool,
+}
+
+/// Location of a glyph within the atlas grid.
+#[derive(Clone, Copy, Debug)]
+pub struct GlyphAtlasEntry {
+    pub atlas_x: u16,
+    pub atlas_y: u16,
+}
+
+/// Font metrics derived from the monospace font.
+#[derive(Clone, Copy, Debug)]
+pub struct FontMetrics {
+    pub cell_width: f32,
+    pub cell_height: f32,
+    pub baseline_offset: f32,
+}
+
+/// A texture atlas of rasterized glyphs for terminal rendering.
+#[derive(Resource)]
+pub struct GlyphAtlas {
+    pub image_handle: Handle<Image>,
+    pub font_system: FontSystem,
+    pub swash_cache: SwashCache,
+    pub metrics: FontMetrics,
+    pub glyph_map: HashMap<GlyphKey, GlyphAtlasEntry>,
+    pub atlas_cols: u32,
+    pub atlas_rows: u32,
+    pub next_slot: (u32, u32),
+    cell_pixel_width: u32,
+    cell_pixel_height: u32,
+}
+
+impl GlyphAtlas {
+    /// Create a new glyph atlas, pre-rendering common terminal characters.
+    pub fn new(images: &mut Assets<Image>, font_size: f32) -> Self {
+        let mut font_system = FontSystem::new();
+        let swash_cache = SwashCache::new();
+
+        // Measure cell dimensions using a reference character
+        let (cell_width, cell_height, baseline_offset) =
+            measure_cell(&mut font_system, font_size);
+
+        let cell_pixel_width = cell_width.ceil() as u32;
+        let cell_pixel_height = cell_height.ceil() as u32;
+
+        // Estimate glyph count: ASCII printable (95) + box-drawing (128) + block elements (32) = 255
+        // Multiply by 1 (only regular variant for Phase 1), add some headroom
+        let estimated_glyphs: u32 = 300;
+        let atlas_cols = (estimated_glyphs as f32).sqrt().ceil() as u32;
+        let atlas_rows = estimated_glyphs.div_ceil(atlas_cols);
+
+        let atlas_pixel_width = atlas_cols * cell_pixel_width;
+        let atlas_pixel_height = atlas_rows * cell_pixel_height;
+
+        // Create the atlas image filled with transparent black
+        let data = vec![0u8; (atlas_pixel_width * atlas_pixel_height * 4) as usize];
+        let image = Image::new(
+            Extent3d {
+                width: atlas_pixel_width,
+                height: atlas_pixel_height,
+                depth_or_array_layers: 1,
+            },
+            TextureDimension::D2,
+            data,
+            TextureFormat::Rgba8UnormSrgb,
+            RenderAssetUsages::all(),
+        );
+
+        let image_handle = images.add(image);
+
+        let metrics = FontMetrics {
+            cell_width,
+            cell_height,
+            baseline_offset,
+        };
+
+        let mut atlas = GlyphAtlas {
+            image_handle: image_handle.clone(),
+            font_system,
+            swash_cache,
+            metrics,
+            glyph_map: HashMap::new(),
+            atlas_cols,
+            atlas_rows,
+            next_slot: (0, 0),
+            cell_pixel_width,
+            cell_pixel_height,
+        };
+
+        // Collect all characters to pre-render
+        let mut chars_to_render: Vec<char> = Vec::with_capacity(300);
+
+        // ASCII printable: 0x20..=0x7E
+        for c in 0x20u8..=0x7E {
+            chars_to_render.push(c as char);
+        }
+
+        // Box-drawing: U+2500..=U+257F
+        for c in 0x2500u32..=0x257F {
+            if let Some(ch) = char::from_u32(c) {
+                chars_to_render.push(ch);
+            }
+        }
+
+        // Block elements: U+2580..=U+259F
+        for c in 0x2580u32..=0x259F {
+            if let Some(ch) = char::from_u32(c) {
+                chars_to_render.push(ch);
+            }
+        }
+
+        // Pre-render all initial glyphs (regular variant only for Phase 1)
+        let image = images.get_mut(&image_handle).expect("atlas image just created");
+        for ch in chars_to_render {
+            let key = GlyphKey {
+                character: ch,
+                bold: false,
+                italic: false,
+            };
+            atlas.rasterize_glyph(key, font_size, image);
+        }
+
+        atlas
+    }
+
+    /// Look up or rasterize a glyph on demand.
+    /// Returns `None` if the atlas is full and the glyph hasn't been cached.
+    pub fn get_or_rasterize(
+        &mut self,
+        character: char,
+        bold: bool,
+        italic: bool,
+        font_size: f32,
+        images: &mut Assets<Image>,
+    ) -> Option<GlyphAtlasEntry> {
+        let key = GlyphKey {
+            character,
+            bold,
+            italic,
+        };
+
+        if let Some(entry) = self.glyph_map.get(&key) {
+            return Some(*entry);
+        }
+
+        let image = images.get_mut(&self.image_handle)?;
+        self.rasterize_glyph(key, font_size, image)
+    }
+
+    /// Allocate the next slot in the atlas grid.
+    /// Returns `None` if the atlas is full.
+    fn allocate_slot(&mut self) -> Option<(u32, u32)> {
+        let (col, row) = self.next_slot;
+        if row >= self.atlas_rows {
+            log::error!(
+                "Glyph atlas is full ({} x {} slots). Cannot allocate more glyphs.",
+                self.atlas_cols,
+                self.atlas_rows
+            );
+            return None;
+        }
+
+        let slot = (col, row);
+
+        // Advance to next slot
+        let next_col = col + 1;
+        if next_col >= self.atlas_cols {
+            self.next_slot = (0, row + 1);
+        } else {
+            self.next_slot = (next_col, row);
+        }
+
+        Some(slot)
+    }
+
+    /// Rasterize a single glyph and place it into the atlas.
+    fn rasterize_glyph(
+        &mut self,
+        key: GlyphKey,
+        font_size: f32,
+        image: &mut Image,
+    ) -> Option<GlyphAtlasEntry> {
+        let slot = self.allocate_slot()?;
+
+        let entry = GlyphAtlasEntry {
+            atlas_x: slot.0 as u16,
+            atlas_y: slot.1 as u16,
+        };
+
+        // Space gets an empty slot
+        if key.character == ' ' {
+            self.glyph_map.insert(key, entry);
+            return Some(entry);
+        }
+
+        // Create a buffer with the single character
+        let line_height = font_size * 1.2;
+        let metrics = Metrics::new(font_size, line_height);
+        let mut buffer = Buffer::new(&mut self.font_system, metrics);
+
+        let mut attrs = Attrs::new().family(Family::Monospace);
+        if key.bold {
+            attrs = attrs.weight(Weight::BOLD);
+        }
+        if key.italic {
+            attrs = attrs.style(Style::Italic);
+        }
+
+        let text: String = key.character.to_string();
+        buffer.set_text(
+            &mut self.font_system,
+            &text,
+            &attrs,
+            Shaping::Advanced,
+            None,
+        );
+        buffer.set_size(
+            &mut self.font_system,
+            Some(self.cell_pixel_width as f32 * 2.0),
+            Some(self.cell_pixel_height as f32 * 2.0),
+        );
+        buffer.shape_until_scroll(&mut self.font_system, true);
+
+        // Rasterize via layout runs
+        let mut rendered = false;
+        for run in buffer.layout_runs() {
+            for glyph in run.glyphs.iter() {
+                let physical = glyph.physical((0., run.line_y), 1.0);
+
+                let glyph_image = self.swash_cache.get_image_uncached(
+                    &mut self.font_system,
+                    physical.cache_key,
+                );
+
+                if let Some(glyph_img) = glyph_image {
+                    blit_glyph_to_atlas(
+                        &glyph_img,
+                        physical.x,
+                        physical.y,
+                        image,
+                        &BlitParams {
+                            slot_col: slot.0,
+                            slot_row: slot.1,
+                            cell_w: self.cell_pixel_width,
+                            cell_h: self.cell_pixel_height,
+                        },
+                    );
+                    rendered = true;
+                }
+            }
+        }
+
+        if !rendered && key.character != ' ' {
+            log::warn!(
+                "Failed to rasterize glyph U+{:04X} '{}', mapping to empty slot",
+                key.character as u32,
+                key.character
+            );
+        }
+
+        self.glyph_map.insert(key, entry);
+        Some(entry)
+    }
+}
+
+/// Measure the cell dimensions of the monospace font at the given size.
+fn measure_cell(font_system: &mut FontSystem, font_size: f32) -> (f32, f32, f32) {
+    let line_height = font_size * 1.2;
+    let metrics = Metrics::new(font_size, line_height);
+    let mut buffer = Buffer::new(font_system, metrics);
+
+    let attrs = Attrs::new().family(Family::Monospace);
+    buffer.set_text(font_system, "M", &attrs, Shaping::Advanced, None);
+    buffer.set_size(font_system, Some(200.0), Some(200.0));
+    buffer.shape_until_scroll(font_system, true);
+
+    let mut cell_width: f32 = font_size * 0.6; // fallback
+    let mut baseline_y: f32 = 0.0;
+
+    for run in buffer.layout_runs() {
+        baseline_y = run.line_y;
+        for glyph in run.glyphs.iter() {
+            if glyph.w > 0.0 {
+                cell_width = glyph.w;
+                break;
+            }
+        }
+    }
+
+    (cell_width, line_height, baseline_y)
+}
+
+/// Parameters for blitting a glyph into the atlas.
+struct BlitParams {
+    slot_col: u32,
+    slot_row: u32,
+    cell_w: u32,
+    cell_h: u32,
+}
+
+/// Blit a rasterized swash glyph image into the atlas at the given grid slot.
+fn blit_glyph_to_atlas(
+    glyph_img: &cosmic_text::SwashImage,
+    glyph_x: i32,
+    glyph_y: i32,
+    atlas_image: &mut Image,
+    params: &BlitParams,
+) {
+    let BlitParams { slot_col, slot_row, cell_w, cell_h } = *params;
+    let atlas_data = match atlas_image.data.as_mut() {
+        Some(data) => data,
+        None => return,
+    };
+    let atlas_width = atlas_image.texture_descriptor.size.width;
+
+    let placement = &glyph_img.placement;
+    let img_w = placement.width as i32;
+    let img_h = placement.height as i32;
+
+    // The glyph's origin in atlas pixel coordinates
+    let origin_x = (slot_col * cell_w) as i32 + glyph_x + placement.left;
+    let origin_y = (slot_row * cell_h) as i32 + glyph_y - placement.top;
+
+    let slot_x_min = (slot_col * cell_w) as i32;
+    let slot_y_min = (slot_row * cell_h) as i32;
+    let slot_x_max = slot_x_min + cell_w as i32;
+    let slot_y_max = slot_y_min + cell_h as i32;
+
+    match glyph_img.content {
+        SwashContent::Mask => {
+            for py in 0..img_h {
+                for px in 0..img_w {
+                    let ax = origin_x + px;
+                    let ay = origin_y + py;
+
+                    if ax < slot_x_min || ax >= slot_x_max || ay < slot_y_min || ay >= slot_y_max {
+                        continue;
+                    }
+
+                    let src_idx = (py * img_w + px) as usize;
+                    if src_idx >= glyph_img.data.len() {
+                        continue;
+                    }
+                    let alpha = glyph_img.data[src_idx];
+
+                    let dst_idx = ((ay as u32 * atlas_width + ax as u32) * 4) as usize;
+                    if dst_idx + 3 < atlas_data.len() {
+                        // White glyph with alpha
+                        atlas_data[dst_idx] = 255;
+                        atlas_data[dst_idx + 1] = 255;
+                        atlas_data[dst_idx + 2] = 255;
+                        atlas_data[dst_idx + 3] = alpha;
+                    }
+                }
+            }
+        }
+        SwashContent::Color => {
+            for py in 0..img_h {
+                for px in 0..img_w {
+                    let ax = origin_x + px;
+                    let ay = origin_y + py;
+
+                    if ax < slot_x_min || ax >= slot_x_max || ay < slot_y_min || ay >= slot_y_max {
+                        continue;
+                    }
+
+                    let src_idx = ((py * img_w + px) * 4) as usize;
+                    if src_idx + 3 >= glyph_img.data.len() {
+                        continue;
+                    }
+
+                    let dst_idx = ((ay as u32 * atlas_width + ax as u32) * 4) as usize;
+                    if dst_idx + 3 < atlas_data.len() {
+                        atlas_data[dst_idx] = glyph_img.data[src_idx];
+                        atlas_data[dst_idx + 1] = glyph_img.data[src_idx + 1];
+                        atlas_data[dst_idx + 2] = glyph_img.data[src_idx + 2];
+                        atlas_data[dst_idx + 3] = glyph_img.data[src_idx + 3];
+                    }
+                }
+            }
+        }
+        SwashContent::SubpixelMask => {
+            log::warn!("SubpixelMask glyph content not supported, skipping");
+        }
+    }
+}

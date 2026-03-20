@@ -21,14 +21,17 @@ fn main() {
         )
         .add_plugins(BevyTerminalPlugin)
         .add_systems(Startup, setup)
-        .add_systems(Update, (auto_focus_terminal, exit_on_terminal_close))
+        .add_systems(Update, (auto_focus_terminal, handle_terminal_close))
         .run();
 }
 
 fn setup(mut commands: Commands, mut spawn_writer: MessageWriter<SpawnTerminal>) {
     commands.spawn(Camera2d);
+    spawn_terminal(&mut spawn_writer);
+}
 
-    spawn_writer.write(SpawnTerminal {
+fn spawn_terminal(writer: &mut MessageWriter<SpawnTerminal>) {
+    writer.write(SpawnTerminal {
         config: TerminalConfig {
             cols: 80,
             rows: 24,
@@ -52,47 +55,49 @@ fn auto_focus_terminal(
     }
 }
 
-struct ExitFade {
+struct ClosingTerminal {
     timer: f32,
     duration: f32,
     entity: Entity,
 }
 
-/// When the last terminal exits, animate it shrinking away and quit.
-fn exit_on_terminal_close(
+/// Shrink-animate a closing terminal, then respawn a fresh one.
+fn handle_terminal_close(
     exited_query: Query<Entity, (With<Terminal>, With<TerminalExited>)>,
-    mut exit_state: Local<Option<ExitFade>>,
+    mut closing: Local<Option<ClosingTerminal>>,
     mut transform_query: Query<&mut Transform>,
     time: Res<Time>,
     mut commands: Commands,
-    mut exit: MessageWriter<AppExit>,
+    mut spawn_writer: MessageWriter<SpawnTerminal>,
 ) {
-    // Detect terminal exit — remove TerminalExited to prevent cleanup despawn.
-    if exit_state.is_none() {
+    // Detect exit — intercept before cleanup despawns it.
+    if closing.is_none() {
         if let Some(entity) = exited_query.iter().next() {
             commands.entity(entity).remove::<TerminalExited>();
-            *exit_state = Some(ExitFade {
+            *closing = Some(ClosingTerminal {
                 timer: 0.0,
-                duration: 0.5,
+                duration: 0.25,
                 entity,
             });
         }
     }
 
-    if let Some(fade) = exit_state.as_mut() {
-        fade.timer += time.delta_secs();
-        let t = (fade.timer / fade.duration).clamp(0.0, 1.0);
+    if let Some(c) = closing.as_mut() {
+        c.timer += time.delta_secs();
+        let t = (c.timer / c.duration).clamp(0.0, 1.0);
 
-        // Ease-out cubic: fast start, smooth end.
-        let scale = 1.0 - t * t * t;
+        // Ease-out quad: fast shrink.
+        let scale = 1.0 - t * t;
 
-        if let Ok(mut transform) = transform_query.get_mut(fade.entity) {
+        if let Ok(mut transform) = transform_query.get_mut(c.entity) {
             transform.scale = Vec3::splat(scale);
         }
 
         if t >= 1.0 {
-            commands.entity(fade.entity).despawn();
-            exit.write(AppExit::Success);
+            commands.entity(c.entity).despawn();
+            *closing = None;
+            // Respawn a new terminal.
+            spawn_terminal(&mut spawn_writer);
         }
     }
 }

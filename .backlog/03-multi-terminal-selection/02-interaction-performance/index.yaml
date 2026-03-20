@@ -1,0 +1,26 @@
+complexity: high
+depends_on: []
+epics:
+    - complexity: medium
+      depends_on: []
+      description: 'Mouse drag text selection with alacritty_terminal selection API. Selection highlighting via FLAG_SELECTED in cell buffer + shader overlay. Scrollback: mouse wheel / PgUp/PgDn scrolls display_offset. Scroll offset in TerminalRenderParams. Files: input/mouse.rs, terminal.wgsl'
+      estimate_hours: 16
+      id: E1
+      locked: false
+      name: Selection & Scrollback
+      path: 01-selection-scrollback
+      status: pending
+    - complexity: high
+      depends_on: []
+      description: 'Use term.damage() / TermDamage API for partial cell buffer updates (only update changed lines). Terminal resize system: viewport change -> recalculate rows/cols -> term.resize() + Msg::Resize to PTY. Files: render/cell_buffer.rs, resize.rs'
+      estimate_hours: 12
+      id: E2
+      locked: false
+      name: Damage Tracking & Resize
+      path: 02-damage-tracking-resize
+      status: pending
+estimate_hours: 28
+id: P3.M2
+locked: false
+name: Interaction & Performance
+status: pending

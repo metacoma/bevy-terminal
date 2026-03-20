@@ -1,0 +1,17 @@
+complexity: medium
+depends_on: []
+epics:
+    - complexity: medium
+      depends_on: []
+      description: 'OSC 52 clipboard protocol: handle ClipboardStore and ClipboardLoad events from alacritty_terminal. Bridge to Bevy/winit clipboard via bevy_winit or arboard crate. Bracketed paste support.'
+      estimate_hours: 8
+      id: E1
+      locked: false
+      name: Clipboard Integration
+      path: 01-clipboard-integration
+      status: pending
+estimate_hours: 8
+id: P4.M2
+locked: false
+name: System Integration
+status: pending

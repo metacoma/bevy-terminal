@@ -1,0 +1,13 @@
+---
+complexity: medium
+depends_on: []
+estimate_hours: 2
+id: P1.M1.E2.T003
+priority: high
+status: pending
+tags:
+    - idea
+    - planning
+title: Pack glyphs into atlas Image with grid layout
+---
+Atlas uses fixed cell_width x cell_height grid slots. Calculate atlas dimensions: ceil(sqrt(glyph_count)) columns, enough rows. Create Bevy Image (Rgba8UnormSrgb) with atlas dimensions. Copy each rasterized glyph bitmap into its grid slot. Handle glyphs smaller than cell size (center or baseline-align). Acceptance: atlas Image is valid, non-zero, and contains visible glyph data.

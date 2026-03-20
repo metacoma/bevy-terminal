@@ -1,0 +1,13 @@
+---
+complexity: low
+depends_on: []
+estimate_hours: 1
+id: P3.M2.E1.T004
+priority: high
+status: pending
+tags:
+    - idea
+    - planning
+title: Phase 3 multi-terminal verification
+---
+Manual verification: (1) 4 terminals side-by-side with independent shells, (2) click terminal to focus, keyboard goes to focused one, (3) select text with mouse drag, (4) scroll up to see history, scroll down to return, (5) Ctrl+Tab cycles focus. Acceptance: all 5 scenarios work.

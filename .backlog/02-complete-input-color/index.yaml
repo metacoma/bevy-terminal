@@ -1,0 +1,27 @@
+complexity: medium
+depends_on: []
+estimate_hours: 48
+id: P2
+locked: false
+milestones:
+    - complexity: high
+      depends_on: []
+      description: Full keyboard-to-escape-sequence translation with terminal mode awareness.
+      estimate_hours: 16
+      id: M1
+      locked: false
+      name: Input Completeness
+      path: 01-input-completeness
+      status: pending
+    - complexity: high
+      depends_on: []
+      description: ANSI colors, configurable theme, cursor rendering, bold/italic fonts, cell attribute flags.
+      estimate_hours: 32
+      id: M2
+      locked: false
+      name: Visual Fidelity
+      path: 02-visual-fidelity
+      status: pending
+name: Complete Input & Color
+status: pending
+weeks: 2

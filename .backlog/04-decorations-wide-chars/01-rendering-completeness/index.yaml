@@ -1,0 +1,26 @@
+complexity: medium
+depends_on: []
+epics:
+    - complexity: low
+      depends_on: []
+      description: 'Underline styles in shader: single, double, undercurl (sin wave), dotted, dashed. Strikethrough decoration at y=50%. All procedural in fragment shader based on in_cell_uv.y position. File: terminal.wgsl'
+      estimate_hours: 6
+      id: E1
+      locked: false
+      name: Text Decorations
+      path: 01-text-decorations
+      status: pending
+    - complexity: high
+      depends_on: []
+      description: 'CJK/emoji wide chars: 2-cell atlas slots (2*cell_width), WIDE_CHAR and WIDE_SPACER flags in cell buffer. Shader handles wide glyph spanning. Dynamic glyph rasterization for chars not in initial atlas set. Files: render/atlas.rs, render/cell_buffer.rs, terminal.wgsl'
+      estimate_hours: 10
+      id: E2
+      locked: false
+      name: Unicode & Wide Character Support
+      path: 02-unicode-wide-character-support
+      status: pending
+estimate_hours: 16
+id: P4.M1
+locked: false
+name: Rendering Completeness
+status: pending

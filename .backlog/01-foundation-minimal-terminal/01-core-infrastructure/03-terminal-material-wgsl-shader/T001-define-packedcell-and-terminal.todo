@@ -1,0 +1,13 @@
+---
+complexity: medium
+depends_on: []
+estimate_hours: 2
+id: P1.M1.E3.T001
+priority: critical
+status: pending
+tags:
+    - idea
+    - planning
+title: Define PackedCell and TerminalRenderParams structs
+---
+Create render/cell_buffer.rs. PackedCell: repr(C), 16 bytes (4x u32), bytemuck Pod+Zeroable. Word 0: glyph_atlas_x(u16)|glyph_atlas_y(u16). Word 1: flags(u16)|pad(u16). Word 2: fg RGBA packed u32. Word 3: bg RGBA packed u32. Helper functions: pack_u16_pair, pack_rgba, unpack. TerminalRenderParams in render/material.rs: ShaderType derive, fields: grid_size(UVec2), cell_pixel_size(Vec2), atlas_cell_size(Vec2), atlas_size(Vec2), cursor_pos(IVec2), cursor_style(u32), cursor_color(Vec4), time(f32), selection_color(Vec4). Acceptance: structs compile, bytemuck::cast_slice works on Vec<PackedCell>.

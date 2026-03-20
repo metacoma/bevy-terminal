@@ -1,0 +1,13 @@
+---
+complexity: low
+depends_on: []
+estimate_hours: 2
+id: P7.M2.E1.T002
+priority: medium
+status: pending
+tags:
+    - idea
+    - planning
+title: Prepare and execute crates.io publish
+---
+Ensure Cargo.toml metadata: license (MIT/Apache-2.0), description, repository, homepage, keywords, categories. Run cargo publish --dry-run. Fix any warnings. Review public API surface (only intended types are pub). Add CHANGELOG.md for 0.1.0. Publish bevy_terminal 0.1.0 to crates.io. Acceptance: crate is live on crates.io, cargo add bevy_terminal works.

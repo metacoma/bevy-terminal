@@ -1,0 +1,13 @@
+---
+complexity: medium
+depends_on: []
+estimate_hours: 3
+id: P1.M2.E2.T001
+priority: critical
+status: pending
+tags:
+    - idea
+    - planning
+title: Implement basic keyboard_input_system
+---
+Create input/mod.rs. System reads Bevy KeyboardInput events. For the focused terminal (or single terminal in Phase 1): forward printable characters as UTF-8 bytes, Enter as \r, Backspace as \x7f, Tab as \t, Escape as \x1b. Send via notifier.send(Msg::Input(bytes)). No modifier handling yet (Phase 2). Acceptance: typing in the terminal produces visible output in the shell.

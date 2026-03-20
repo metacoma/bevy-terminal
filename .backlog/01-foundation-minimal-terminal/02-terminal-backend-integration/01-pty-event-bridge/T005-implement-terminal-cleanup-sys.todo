@@ -1,0 +1,13 @@
+---
+complexity: low
+depends_on: []
+estimate_hours: 1
+id: P1.M2.E1.T005
+priority: high
+status: pending
+tags:
+    - idea
+    - planning
+title: Implement terminal_cleanup_system
+---
+In pty/mod.rs. Query entities with TerminalExited component. For each: send Msg::Shutdown to notifier, remove from TerminalInstances, despawn entity (or optionally keep showing exit message). Log terminal exit with status code. Acceptance: when shell exits (type 'exit'), entity is cleaned up and thread is joined.

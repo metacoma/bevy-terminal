@@ -1,0 +1,40 @@
+complexity: high
+depends_on: []
+estimate_hours: 22
+id: P2.M2.E2
+locked: false
+name: Cursor & Cell Attributes
+status: pending
+tasks:
+    - complexity: high
+      depends_on: []
+      estimate_hours: 3
+      file: T001-implement-cursor-rendering-in.todo
+      id: T001
+      priority: high
+      status: pending
+      title: Implement cursor rendering in shader
+    - complexity: high
+      depends_on: []
+      estimate_hours: 4
+      file: T002-add-bold-and-italic-font-varia.todo
+      id: T002
+      priority: high
+      status: pending
+      title: Add bold and italic font variants to atlas
+    - complexity: medium
+      depends_on: []
+      estimate_hours: 2
+      file: T003-implement-inverse-dim-hidden-f.todo
+      id: T003
+      priority: high
+      status: pending
+      title: Implement INVERSE, DIM, HIDDEN flags in shader
+    - complexity: low
+      depends_on: []
+      estimate_hours: 1
+      file: T004-phase-2-visual-verification.todo
+      id: T004
+      priority: high
+      status: pending
+      title: Phase 2 visual verification

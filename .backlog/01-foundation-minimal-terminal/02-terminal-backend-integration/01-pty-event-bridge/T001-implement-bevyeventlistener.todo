@@ -1,0 +1,13 @@
+---
+complexity: medium
+depends_on: []
+estimate_hours: 2
+id: P1.M2.E1.T001
+priority: critical
+status: pending
+tags:
+    - idea
+    - planning
+title: Implement BevyEventListener
+---
+Create pty/event_listener.rs. BevyEventListener struct holds crossbeam_channel::Sender<alacritty_terminal::event::Event>. Implement Clone. Implement EventListener trait: send_event() calls try_send (non-blocking, drop on full channel). Channel capacity: 256 (bounded). Acceptance: BevyEventListener::send_event() works, dropped events on full channel don't panic.

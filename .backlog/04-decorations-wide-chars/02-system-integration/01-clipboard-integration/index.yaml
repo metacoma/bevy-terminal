@@ -1,0 +1,24 @@
+complexity: medium
+depends_on: []
+estimate_hours: 8
+id: P4.M2.E1
+locked: false
+name: Clipboard Integration
+status: pending
+tasks:
+    - complexity: medium
+      depends_on: []
+      estimate_hours: 2
+      file: T001-handle-osc-52-clipboard-events.todo
+      id: T001
+      priority: medium
+      status: pending
+      title: Handle OSC 52 clipboard events
+    - complexity: medium
+      depends_on: []
+      estimate_hours: 2
+      file: T002-implement-ctrl-shift-c-v-paste.todo
+      id: T002
+      priority: medium
+      status: pending
+      title: Implement Ctrl+Shift+C/V paste shortcuts

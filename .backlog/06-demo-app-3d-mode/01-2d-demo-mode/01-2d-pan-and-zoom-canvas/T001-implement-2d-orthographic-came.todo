@@ -1,0 +1,13 @@
+---
+complexity: medium
+depends_on: []
+estimate_hours: 3
+id: P6.M1.E1.T001
+priority: medium
+status: pending
+tags:
+    - idea
+    - planning
+title: Implement 2D orthographic camera with pan and zoom
+---
+In demo mode_2d.rs: Camera2d with OrthographicProjection. Pan: on middle-mouse-drag or Ctrl+left-drag, translate camera by delta. Zoom: on mouse wheel, scale orthographic projection (logarithmic for intuitive feel). Clamp zoom range. Smooth interpolation for camera movement. Acceptance: can pan across canvas and zoom in/out smoothly.

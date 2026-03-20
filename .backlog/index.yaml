@@ -1,4 +1,74 @@
-project: "bevy-terminal"
-description: "A terminal emulator using bevy as a renderer"
+description: A terminal emulator using bevy as a renderer
+phases:
+    - depends_on: []
+      description: Single terminal, white text on black, basic keyboard input. Establishes workspace, rendering pipeline, PTY backend, and first working demo.
+      estimate_hours: 60
+      id: P1
+      locked: false
+      name: Foundation & Minimal Terminal
+      path: 01-foundation-minimal-terminal
+      priority: critical
+      status: pending
+      weeks: 2
+    - depends_on: []
+      description: 'Full keyboard translation, ANSI color support, cursor rendering, bold/italic font variants, cell attribute flags. Verification: vim with syntax highlighting, htop, cursor blinks.'
+      estimate_hours: 48
+      id: P2
+      locked: false
+      name: Complete Input & Color
+      path: 02-complete-input-color
+      priority: high
+      status: pending
+      weeks: 2
+    - depends_on: []
+      description: Multiple terminals with independent PTYs, focus management, text selection, scrollback, damage tracking, terminal resize.
+      estimate_hours: 48
+      id: P3
+      locked: false
+      name: Multi-Terminal & Selection
+      path: 03-multi-terminal-selection
+      priority: high
+      status: pending
+      weeks: 2
+    - depends_on: []
+      description: 'Feature-complete terminal rendering: underline styles, strikethrough, wide characters (CJK), dynamic glyph rasterization, clipboard integration.'
+      estimate_hours: 24
+      id: P4
+      locked: false
+      name: Decorations & Wide Chars
+      path: 04-decorations-wide-chars
+      priority: medium
+      status: pending
+      weeks: 1
+    - depends_on: []
+      description: macOS and Windows (ConPTY) support, platform-specific input handling, CI setup for all three platforms.
+      estimate_hours: 24
+      id: P5
+      locked: false
+      name: Cross-Platform
+      path: 05-cross-platform
+      priority: medium
+      status: pending
+      weeks: 1
+    - depends_on: []
+      description: Polished demo with 2D pan-and-zoom and 3D terminal surface modes, mode toggle, terminal spawn UI.
+      estimate_hours: 40
+      id: P6
+      locked: false
+      name: Demo App & 3D Mode
+      path: 06-demo-app-3d-mode
+      priority: medium
+      status: pending
+      weeks: 2
+    - depends_on: []
+      description: 'Production-quality library: API docs, error handling audit, logging, performance profiling, tests, feature flags, crates.io release.'
+      estimate_hours: 32
+      id: P7
+      locked: false
+      name: Polish & Publish
+      path: 07-polish-publish
+      priority: medium
+      status: pending
+      weeks: 1
+project: bevy-terminal
 timeline_weeks: 0
-phases: []

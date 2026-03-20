@@ -1,0 +1,13 @@
+---
+complexity: low
+depends_on: []
+estimate_hours: 2
+id: P7.M1.E2.T002
+priority: medium
+status: pending
+tags:
+    - idea
+    - planning
+title: Audit and standardize logging
+---
+Review all log\! macro usage. Standardize: info for lifecycle (spawn, exit, resize), warn for recoverable issues (glyph miss, clipboard unavailable), error for failures (PTY creation, thread crash), debug for per-frame stats (cells updated, lock contention), trace for I/O bytes (behind trace_io feature). Acceptance: running with RUST_LOG=bevy_terminal=debug shows useful diagnostic info.

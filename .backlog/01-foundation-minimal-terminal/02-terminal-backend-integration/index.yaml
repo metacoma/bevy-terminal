@@ -1,0 +1,30 @@
+complexity: high
+depends_on:
+    - P1.M1
+epics:
+    - complexity: high
+      depends_on:
+        - P1.M1.E1
+      description: 'Implement BevyEventListener (crossbeam channel), TerminalBackend (Arc<FairMutex<Term>>, Notifier, event_rx), TerminalInstances resource. Systems: spawn_terminal, drain_events, extract_state, cleanup. Files: pty/mod.rs, pty/event_listener.rs, pty/bridge.rs'
+      estimate_hours: 16
+      id: E1
+      locked: false
+      name: PTY & Event Bridge
+      path: 01-pty-event-bridge
+      status: pending
+    - complexity: high
+      depends_on:
+        - P1.M1.E3
+        - P1.M2.E1
+      description: 'Basic keyboard_input_system (printable chars, Enter, Backspace). sync_terminal_to_gpu_system (pack cells, update buffer). Demo app main.rs: spawn camera + terminal entity with Mesh2d + TerminalMaterial. E2E verification: type ls, see output.'
+      estimate_hours: 16
+      id: E2
+      locked: false
+      name: Basic Input & Demo Integration
+      path: 02-basic-input-demo-integration
+      status: pending
+estimate_hours: 32
+id: P1.M2
+locked: false
+name: Terminal Backend & Integration
+status: pending

@@ -1,0 +1,26 @@
+complexity: high
+depends_on: []
+epics:
+    - complexity: medium
+      depends_on: []
+      description: 'Implement color.rs: resolve alacritty_terminal::ansi::Color (Named/Indexed/Spec) to RGB. Default 16-color and 256-color palettes. TerminalTheme component with configurable ANSI colors, fg/bg defaults, selection/cursor colors. File: render/color.rs, config.rs'
+      estimate_hours: 10
+      id: E1
+      locked: false
+      name: Color System
+      path: 01-color-system
+      status: pending
+    - complexity: high
+      depends_on: []
+      description: 'Cursor rendering in shader (block/bar/underline styles, blink via time uniform). Bold/italic font variant regions in glyph atlas (4 variants, Y-offset mapping). INVERSE/DIM/HIDDEN flag handling in shader. Files: render/atlas.rs (variants), terminal.wgsl (cursor + flags)'
+      estimate_hours: 22
+      id: E2
+      locked: false
+      name: Cursor & Cell Attributes
+      path: 02-cursor-cell-attributes
+      status: pending
+estimate_hours: 32
+id: P2.M2
+locked: false
+name: Visual Fidelity
+status: pending

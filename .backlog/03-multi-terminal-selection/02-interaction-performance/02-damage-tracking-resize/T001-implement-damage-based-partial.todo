@@ -1,0 +1,13 @@
+---
+complexity: high
+depends_on: []
+estimate_hours: 3
+id: P3.M2.E2.T001
+priority: high
+status: pending
+tags:
+    - idea
+    - planning
+title: Implement damage-based partial buffer updates
+---
+In sync_terminal_to_gpu: instead of full cell rebuild every frame, use term.damage() -> TermDamage. For TermDamage::Full: rebuild entire buffer. For TermDamage::Partial(lines): only repack changed line ranges in the Vec<PackedCell>, then call buffer.set_data() with the full buffer (partial GPU updates are complex, full upload of 160KB is fast enough). Call term.reset_damage() after extraction. Acceptance: profiling shows reduced CPU time when terminal is idle (no damage = no repacking).

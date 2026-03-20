@@ -1,0 +1,37 @@
+complexity: high
+depends_on: []
+epics:
+    - complexity: medium
+      depends_on: []
+      description: Set up Cargo workspace with lib + demo crates, add dependencies, define core ECS types (components, events, config, error), implement plugin skeleton with system sets.
+      estimate_hours: 8
+      id: E1
+      locked: false
+      name: Workspace & Type Foundations
+      path: 01-workspace-type-foundations
+      status: pending
+    - complexity: high
+      depends_on:
+        - P1.M1.E1
+      description: 'Implement GlyphAtlas resource using cosmic-text SwashCache. Pre-render ASCII + box-drawing glyphs into a grid-layout atlas Image. Build glyph coordinate HashMap. Files: render/atlas.rs'
+      estimate_hours: 10
+      id: E2
+      locked: false
+      name: Glyph Atlas
+      path: 02-glyph-atlas
+      status: pending
+    - complexity: high
+      depends_on:
+        - P1.M1.E2
+      description: 'Define PackedCell (16 bytes, bytemuck Pod), TerminalRenderParams (ShaderType), TerminalMaterial (Material2d + AsBindGroup with storage buffer, texture, uniform). Write minimal terminal.wgsl fragment shader. Files: render/material.rs, render/cell_buffer.rs, assets/shaders/terminal.wgsl'
+      estimate_hours: 10
+      id: E3
+      locked: false
+      name: Terminal Material & WGSL Shader
+      path: 03-terminal-material-wgsl-shader
+      status: pending
+estimate_hours: 28
+id: P1.M1
+locked: false
+name: Core Infrastructure
+status: pending

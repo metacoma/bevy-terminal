@@ -1,0 +1,17 @@
+complexity: high
+depends_on: []
+epics:
+    - complexity: high
+      depends_on: []
+      description: TerminalMaterial3d implementing Material (not Material2d). Same shader logic, different mesh type. Perspective camera with orbit controls. Terminal planes floating in 3D space (desk, curved wall, etc.).
+      estimate_hours: 16
+      id: E1
+      locked: false
+      name: 3D Terminal Surfaces
+      path: 01-3d-terminal-surfaces
+      status: pending
+estimate_hours: 16
+id: P6.M2
+locked: false
+name: 3D Demo Mode
+status: pending

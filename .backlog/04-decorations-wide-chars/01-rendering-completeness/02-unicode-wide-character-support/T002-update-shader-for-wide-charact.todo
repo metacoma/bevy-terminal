@@ -1,0 +1,13 @@
+---
+complexity: medium
+depends_on: []
+estimate_hours: 2
+id: P4.M1.E2.T002
+priority: medium
+status: pending
+tags:
+    - idea
+    - planning
+title: Update shader for wide characters
+---
+Update terminal.wgsl: when FLAG_WIDE_CHAR set, sample from 2x-wide atlas region (adjust atlas UV calculation to span 2 cells). When FLAG_WIDE_SPACER set, render only background (glyph was drawn by previous cell). Acceptance: CJK text looks correct with no gaps or overlap between wide chars.

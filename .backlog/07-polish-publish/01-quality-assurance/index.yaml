@@ -1,0 +1,26 @@
+complexity: high
+depends_on: []
+epics:
+    - complexity: medium
+      depends_on: []
+      description: 'Rustdoc for all public types. README with usage examples. Unit tests: key translation, color resolution, cell packing. Integration test: spawn terminal, verify output.'
+      estimate_hours: 16
+      id: E1
+      locked: false
+      name: Documentation & Testing
+      path: 01-documentation-testing
+      status: pending
+    - complexity: medium
+      depends_on: []
+      description: 'Error handling audit: all error paths covered, meaningful TerminalError messages. Logging audit: consistent log levels across modules, trace_io feature flag. Performance profiling: frame time analysis, optimize hot paths (cell packing, lock contention).'
+      estimate_hours: 8
+      id: E2
+      locked: false
+      name: Hardening
+      path: 02-hardening
+      status: pending
+estimate_hours: 24
+id: P7.M1
+locked: false
+name: Quality Assurance
+status: pending

@@ -1,0 +1,17 @@
+complexity: high
+depends_on: []
+epics:
+    - complexity: high
+      depends_on: []
+      description: 'Complete keyboard-to-escape-sequence translation: arrow keys with APP_CURSOR mode, function keys F1-F12, Ctrl+key control codes, Alt+key ESC prefix, modifier combinations, terminal mode awareness. File: input/keys.rs'
+      estimate_hours: 16
+      id: E1
+      locked: false
+      name: Full Key Translation
+      path: 01-full-key-translation
+      status: pending
+estimate_hours: 16
+id: P2.M1
+locked: false
+name: Input Completeness
+status: pending

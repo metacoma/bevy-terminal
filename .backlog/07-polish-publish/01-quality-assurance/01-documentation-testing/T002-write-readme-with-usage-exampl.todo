@@ -1,0 +1,13 @@
+---
+complexity: low
+depends_on: []
+estimate_hours: 2
+id: P7.M1.E1.T002
+priority: medium
+status: pending
+tags:
+    - idea
+    - planning
+title: Write README with usage examples
+---
+Create README.md: project overview, quick start (add dependency, add plugin, spawn terminal), configuration options, architecture overview (link to plan), feature flags, platform support, contributing guidelines. Include code snippets showing basic usage. Acceptance: README is clear enough for a new user to get started.

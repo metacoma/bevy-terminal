@@ -1,0 +1,13 @@
+---
+complexity: medium
+depends_on: []
+estimate_hours: 3
+id: P1.M1.E2.T002
+priority: high
+status: pending
+tags:
+    - idea
+    - planning
+title: Pre-render ASCII and box-drawing glyphs
+---
+On GlyphAtlas initialization, rasterize: ASCII printable range (0x20-0x7E, 95 chars), box-drawing chars (U+2500-U+257F, 128 chars), block elements (U+2580-U+259F, 32 chars). Use cosmic_text SwashCache::get_image() for each glyph. Store grayscale/RGBA bitmaps. Acceptance: 255+ glyphs rasterized without error.

@@ -1,0 +1,13 @@
+---
+complexity: medium
+depends_on: []
+estimate_hours: 3
+id: P1.M2.E2.T003
+priority: critical
+status: pending
+tags:
+    - idea
+    - planning
+title: Create demo app with single terminal
+---
+Create demo main.rs. Setup: add BevyTerminalPlugin, add Camera2d. On startup: send SpawnTerminal event with default config (80x24, default shell). Position terminal quad centered in view. Window title: 'bevy-terminal demo'. Acceptance: cargo run -p bevy_terminal_demo opens a window with a working terminal.

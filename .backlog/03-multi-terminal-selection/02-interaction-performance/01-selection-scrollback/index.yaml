@@ -1,0 +1,40 @@
+complexity: medium
+depends_on: []
+estimate_hours: 16
+id: P3.M2.E1
+locked: false
+name: Selection & Scrollback
+status: pending
+tasks:
+    - complexity: high
+      depends_on: []
+      estimate_hours: 4
+      file: T001-implement-mouse-drag-text-sele.todo
+      id: T001
+      priority: high
+      status: pending
+      title: Implement mouse drag text selection
+    - complexity: medium
+      depends_on: []
+      estimate_hours: 2
+      file: T002-implement-selection-highlighti.todo
+      id: T002
+      priority: high
+      status: pending
+      title: Implement selection highlighting in shader
+    - complexity: medium
+      depends_on: []
+      estimate_hours: 3
+      file: T003-implement-scrollback-with-mous.todo
+      id: T003
+      priority: high
+      status: pending
+      title: Implement scrollback with mouse wheel
+    - complexity: low
+      depends_on: []
+      estimate_hours: 1
+      file: T004-phase-3-multi-terminal-verific.todo
+      id: T004
+      priority: high
+      status: pending
+      title: Phase 3 multi-terminal verification

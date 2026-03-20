@@ -1,0 +1,13 @@
+---
+complexity: medium
+depends_on: []
+estimate_hours: 2
+id: P6.M1.E1.T002
+priority: medium
+status: pending
+tags:
+    - idea
+    - planning
+title: Implement terminal positioning in 2D space
+---
+Terminals positioned as Mesh2d quads at world-space coordinates. Spawn with default positions (tiled grid layout). Allow repositioning via drag (left-click on terminal border/header area + drag). Terminals can overlap. Z-ordering based on last-focused (bring to front). Acceptance: terminals are visible at their positions, can be rearranged.

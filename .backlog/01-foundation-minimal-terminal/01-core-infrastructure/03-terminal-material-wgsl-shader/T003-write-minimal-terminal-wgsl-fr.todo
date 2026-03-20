@@ -1,0 +1,13 @@
+---
+complexity: high
+depends_on: []
+estimate_hours: 4
+id: P1.M1.E3.T003
+priority: critical
+status: pending
+tags:
+    - idea
+    - planning
+title: Write minimal terminal.wgsl fragment shader
+---
+Create assets/shaders/terminal.wgsl. Import bevy_sprite mesh2d_vertex_output. Define structs matching Rust side. Fragment function: compute cell_coord from UV * grid_size, read PackedCell from storage buffer array, compute in_cell_uv, calculate atlas UV from glyph coords, sample glyph atlas texture, mix(bg, fg, glyph_alpha). No cursor/selection/decorations yet (Phase 2). Acceptance: shader compiles in wgpu, renders colored text on colored background when given test data.

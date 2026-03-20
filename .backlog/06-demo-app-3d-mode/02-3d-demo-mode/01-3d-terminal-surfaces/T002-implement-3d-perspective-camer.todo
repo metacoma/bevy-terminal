@@ -1,0 +1,13 @@
+---
+complexity: medium
+depends_on: []
+estimate_hours: 3
+id: P6.M2.E1.T002
+priority: medium
+status: pending
+tags:
+    - idea
+    - planning
+title: Implement 3D perspective camera with orbit controls
+---
+In demo mode_3d.rs: Camera3d with perspective projection. Orbit controls: right-click drag to rotate around target, scroll to zoom, middle-click to pan. Use smooth interpolation. Initial position looking at origin. Lighting: ambient + directional to ensure terminals are readable. Acceptance: can orbit, zoom, and pan around 3D scene.

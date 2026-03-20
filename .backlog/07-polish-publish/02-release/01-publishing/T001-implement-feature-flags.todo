@@ -1,0 +1,13 @@
+---
+complexity: low
+depends_on: []
+estimate_hours: 2
+id: P7.M2.E1.T001
+priority: medium
+status: pending
+tags:
+    - idea
+    - planning
+title: Implement feature flags
+---
+Add to bevy_terminal Cargo.toml features: default=['default_font'], default_font=[] (bundles monospace font, excludes to reduce binary size), trace_io=[] (enables trace-level PTY I/O logging), serde=['dep:serde'] (makes config types serializable). Gate code with #[cfg(feature=...)]. Acceptance: cargo build with and without each feature succeeds.

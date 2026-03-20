@@ -1,0 +1,13 @@
+---
+complexity: medium
+depends_on: []
+estimate_hours: 3
+id: P7.M1.E2.T001
+priority: medium
+status: pending
+tags:
+    - idea
+    - planning
+title: Audit and improve error handling
+---
+Review all Result/Option usage. Ensure: PTY creation failure logs and skips gracefully, event loop thread panic is caught via JoinHandle, channel disconnection is handled as PTY exit, glyph rasterization failure falls back to placeholder glyph, font loading failure falls back to default. All TerminalError variants have meaningful context. Acceptance: no panics on error paths, all errors logged clearly.

@@ -1,0 +1,13 @@
+---
+complexity: high
+depends_on: []
+estimate_hours: 4
+id: P3.M2.E1.T001
+priority: high
+status: pending
+tags:
+    - idea
+    - planning
+title: Implement mouse drag text selection
+---
+In input/mouse.rs: track mouse press/drag/release on focused terminal. Convert screen coords to terminal grid coords (Point). Use alacritty_terminal's selection API to update term.selection on drag. On release: extract selected text via selection_to_string(). Store in system clipboard if available. Acceptance: click-drag selects text in terminal, selection range is correct.

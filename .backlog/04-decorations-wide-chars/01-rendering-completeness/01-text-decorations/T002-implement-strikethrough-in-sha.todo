@@ -1,0 +1,13 @@
+---
+complexity: low
+depends_on: []
+estimate_hours: 1
+id: P4.M1.E1.T002
+priority: medium
+status: pending
+tags:
+    - idea
+    - planning
+title: Implement strikethrough in shader
+---
+Update terminal.wgsl: when FLAG_STRIKETHROUGH (0x0008) is set, draw 1px horizontal line at y=50% of cell height using fg color. Acceptance: echo -e '\e[9mstrikethrough\e[0m' shows line through middle of text.

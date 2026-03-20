@@ -1,0 +1,13 @@
+---
+complexity: high
+depends_on: []
+estimate_hours: 3
+id: P2.M2.E2.T001
+priority: high
+status: pending
+tags:
+    - idea
+    - planning
+title: Implement cursor rendering in shader
+---
+Update terminal.wgsl: add cursor rendering logic. When pixel is in cursor cell and blink is active: Block cursor: mix cell color with cursor_color at 50-80% alpha. Bar cursor: draw thin vertical strip (in_cell_uv.x < 0.1) with cursor_color. Underline cursor: draw horizontal strip at bottom (in_cell_uv.y > 0.85). Blink: use sin(time * PI) > 0 for ~1Hz blink cycle. Update TerminalRenderParams with cursor_pos from renderable_content().cursor. Acceptance: cursor is visible, blinks, and tracks position correctly.

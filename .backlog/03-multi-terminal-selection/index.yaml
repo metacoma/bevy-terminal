@@ -1,0 +1,27 @@
+complexity: medium
+depends_on: []
+estimate_hours: 48
+id: P3
+locked: false
+milestones:
+    - complexity: medium
+      depends_on: []
+      description: Spawn N terminals with independent PTYs, click-to-focus, Ctrl+Tab cycling, visual focus indicators.
+      estimate_hours: 20
+      id: M1
+      locked: false
+      name: Multi-Terminal Management
+      path: 01-multi-terminal-management
+      status: pending
+    - complexity: high
+      depends_on: []
+      description: Text selection, scrollback, damage-based partial updates, terminal resize.
+      estimate_hours: 28
+      id: M2
+      locked: false
+      name: Interaction & Performance
+      path: 02-interaction-performance
+      status: pending
+name: Multi-Terminal & Selection
+status: pending
+weeks: 2

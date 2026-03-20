@@ -1,0 +1,13 @@
+---
+complexity: low
+depends_on: []
+estimate_hours: 1
+id: P1.M1.E1.T004
+priority: high
+status: pending
+tags:
+    - idea
+    - planning
+title: Define config and error types
+---
+Create config.rs: TerminalConfig (shell, working_directory, env, scrollback_lines, theme, font_size), DefaultTerminalConfig resource, TerminalTheme (stub with fg/bg only for now). Create error.rs: TerminalError enum with PtyCreation, EventLoopSpawn, BackendNotFound, GlyphRasterization, FontLoad variants. Acceptance: types compile and are re-exported from lib.rs.

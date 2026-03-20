@@ -1,0 +1,13 @@
+---
+complexity: low
+depends_on: []
+estimate_hours: 2
+id: P1.M2.E2.T004
+priority: high
+status: pending
+tags:
+    - idea
+    - planning
+title: Phase 1 end-to-end verification
+---
+Manual verification checklist: (1) type 'ls' and see directory listing, (2) type 'echo hello world' and see output, (3) type 'cat /etc/passwd' and see file contents scrolling, (4) run 'vim' and see text (colors may be wrong but text visible), (5) type 'exit' and observe clean shutdown. Document any issues found as bugs or notes for Phase 2. Acceptance: all 5 scenarios work without crash.

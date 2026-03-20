@@ -1,0 +1,18 @@
+complexity: medium
+depends_on: []
+estimate_hours: 24
+id: P5
+locked: false
+milestones:
+    - complexity: medium
+      depends_on: []
+      description: macOS and Windows ConPTY testing, platform-specific input, CI for all platforms.
+      estimate_hours: 20
+      id: M1
+      locked: false
+      name: Platform Support
+      path: 01-platform-support
+      status: pending
+name: Cross-Platform
+status: pending
+weeks: 1

@@ -1,0 +1,28 @@
+complexity: medium
+depends_on: []
+estimate_hours: 60
+id: P1
+locked: false
+milestones:
+    - complexity: high
+      depends_on: []
+      description: Workspace setup, type definitions, glyph atlas, and terminal material/shader.
+      estimate_hours: 28
+      id: M1
+      locked: false
+      name: Core Infrastructure
+      path: 01-core-infrastructure
+      status: pending
+    - complexity: high
+      depends_on:
+        - P1.M1
+      description: PTY management, event bridge, basic input, sync to GPU, first working demo.
+      estimate_hours: 32
+      id: M2
+      locked: false
+      name: Terminal Backend & Integration
+      path: 02-terminal-backend-integration
+      status: pending
+name: Foundation & Minimal Terminal
+status: pending
+weeks: 2

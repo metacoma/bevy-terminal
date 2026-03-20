@@ -1,0 +1,40 @@
+complexity: medium
+depends_on: []
+estimate_hours: 16
+id: P7.M1.E1
+locked: false
+name: Documentation & Testing
+status: pending
+tasks:
+    - complexity: medium
+      depends_on: []
+      estimate_hours: 3
+      file: T001-write-rustdoc-for-all-public-t.todo
+      id: T001
+      priority: medium
+      status: pending
+      title: Write Rustdoc for all public types
+    - complexity: low
+      depends_on: []
+      estimate_hours: 2
+      file: T002-write-readme-with-usage-exampl.todo
+      id: T002
+      priority: medium
+      status: pending
+      title: Write README with usage examples
+    - complexity: medium
+      depends_on: []
+      estimate_hours: 4
+      file: T003-write-unit-tests-for-core-logi.todo
+      id: T003
+      priority: high
+      status: pending
+      title: Write unit tests for core logic
+    - complexity: high
+      depends_on: []
+      estimate_hours: 3
+      file: T004-write-integration-test-for-ter.todo
+      id: T004
+      priority: medium
+      status: pending
+      title: Write integration test for terminal spawning

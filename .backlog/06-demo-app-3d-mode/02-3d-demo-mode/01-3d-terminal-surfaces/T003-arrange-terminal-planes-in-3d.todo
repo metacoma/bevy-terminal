@@ -1,0 +1,13 @@
+---
+complexity: medium
+depends_on: []
+estimate_hours: 3
+id: P6.M2.E1.T003
+priority: medium
+status: pending
+tags:
+    - idea
+    - planning
+title: Arrange terminal planes in 3D space
+---
+Spawn terminals as Mesh3d planes (Plane3d) with TerminalMaterial3d. Default arrangement: 3 terminals in a slight arc facing the camera (like monitors on a desk). Terminals can be at different angles. Hit testing for 3D click-to-focus (raycast against mesh). Acceptance: terminals visible in 3D, readable, clickable for focus.

@@ -1,0 +1,13 @@
+---
+complexity: low
+depends_on: []
+estimate_hours: 1
+id: P2.M2.E1.T002
+priority: high
+status: pending
+tags:
+    - idea
+    - planning
+title: Implement default color palettes
+---
+Define DEFAULT_ANSI_COLORS: [Color; 16] with standard terminal colors (black, red, green, yellow, blue, magenta, cyan, white + bright variants). Common palette: match Alacritty's defaults. Acceptance: colors match expected ANSI standard.

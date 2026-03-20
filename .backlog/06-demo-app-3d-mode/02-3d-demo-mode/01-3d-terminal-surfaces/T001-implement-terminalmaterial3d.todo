@@ -1,0 +1,13 @@
+---
+complexity: high
+depends_on: []
+estimate_hours: 4
+id: P6.M2.E1.T001
+priority: medium
+status: pending
+tags:
+    - idea
+    - planning
+title: Implement TerminalMaterial3d
+---
+Create render/material.rs extension: TerminalMaterial3d implementing Material (not Material2d). Same AsBindGroup bindings as TerminalMaterial (storage buffer, texture, uniform). Same shader logic but using mesh3d vertex output. Fragment shader file: terminal_3d.wgsl (or shared via preprocessor). Register Material3dPlugin::<TerminalMaterial3d>. Acceptance: 3D material compiles and can be applied to a Mesh3d plane.

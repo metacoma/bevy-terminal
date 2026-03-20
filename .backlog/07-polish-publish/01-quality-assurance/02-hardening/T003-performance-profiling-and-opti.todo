@@ -1,0 +1,13 @@
+---
+complexity: high
+depends_on: []
+estimate_hours: 3
+id: P7.M1.E2.T003
+priority: medium
+status: pending
+tags:
+    - idea
+    - planning
+title: Performance profiling and optimization
+---
+Profile with cargo flamegraph or Tracy. Measure: (1) frame time with idle terminal, (2) frame time during 'cat large_file' rapid output, (3) lock contention frequency (try_lock failures), (4) cell packing CPU time, (5) glyph atlas size and lookup time. Optimize bottlenecks found. Target: <1ms CPU time per terminal per frame during normal operation. Acceptance: profiling report with baseline numbers, no obvious performance regressions.

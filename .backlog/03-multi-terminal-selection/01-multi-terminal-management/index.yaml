@@ -1,0 +1,17 @@
+complexity: medium
+depends_on: []
+epics:
+    - complexity: medium
+      depends_on: []
+      description: 'Multi-terminal spawning with independent PTYs positioned in world space. Click-to-focus system (raycast from cursor to terminal quads). Ctrl+Tab focus cycling. Visual focus indicator (border glow or outline). File: input/focus.rs'
+      estimate_hours: 20
+      id: E1
+      locked: false
+      name: Terminal Spawning & Focus
+      path: 01-terminal-spawning-focus
+      status: pending
+estimate_hours: 20
+id: P3.M1
+locked: false
+name: Multi-Terminal Management
+status: pending

@@ -1,0 +1,13 @@
+---
+complexity: high
+depends_on: []
+estimate_hours: 3
+id: P1.M2.E2.T002
+priority: critical
+status: pending
+tags:
+    - idea
+    - planning
+title: Implement sync_terminal_to_gpu_system
+---
+Create render/systems.rs. System runs in PostUpdate. For each dirty terminal: read extracted cell data, call pack_terminal_cells() to build Vec<PackedCell>, update ShaderStorageBuffer via buffer.set_data(bytemuck::cast_slice(&cells)), update TerminalRenderParams (cursor pos, time), mark not dirty. Acceptance: terminal content appears on screen and updates when new output arrives.

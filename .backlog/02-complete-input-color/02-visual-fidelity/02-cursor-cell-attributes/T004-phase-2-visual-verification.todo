@@ -1,0 +1,13 @@
+---
+complexity: low
+depends_on: []
+estimate_hours: 1
+id: P2.M2.E2.T004
+priority: high
+status: pending
+tags:
+    - idea
+    - planning
+title: Phase 2 visual verification
+---
+Manual verification: (1) vim with syntax highlighting shows correct colors, (2) htop displays with correct layout and colors, (3) cursor blinks at ~1Hz, (4) cursor follows typing position, (5) bold text is visually heavier, (6) Ctrl+C interrupts running process. Document issues. Acceptance: all 6 scenarios pass.

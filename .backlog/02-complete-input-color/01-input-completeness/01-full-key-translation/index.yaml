@@ -1,0 +1,40 @@
+complexity: high
+depends_on: []
+estimate_hours: 16
+id: P2.M1.E1
+locked: false
+name: Full Key Translation
+status: pending
+tasks:
+    - complexity: medium
+      depends_on: []
+      estimate_hours: 2
+      file: T001-implement-arrow-keys-with-app.todo
+      id: T001
+      priority: high
+      status: pending
+      title: Implement arrow keys with APP_CURSOR mode
+    - complexity: medium
+      depends_on: []
+      estimate_hours: 2
+      file: T002-implement-function-keys-and-sp.todo
+      id: T002
+      priority: high
+      status: pending
+      title: Implement function keys and special keys
+    - complexity: high
+      depends_on: []
+      estimate_hours: 3
+      file: T003-implement-ctrl-and-alt-modifie.todo
+      id: T003
+      priority: high
+      status: pending
+      title: Implement Ctrl and Alt modifier handling
+    - complexity: low
+      depends_on: []
+      estimate_hours: 1
+      file: T004-implement-bracketed-paste-mode.todo
+      id: T004
+      priority: medium
+      status: pending
+      title: Implement bracketed paste mode

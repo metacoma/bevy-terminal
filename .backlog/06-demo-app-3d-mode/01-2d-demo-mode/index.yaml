@@ -1,0 +1,17 @@
+complexity: medium
+depends_on: []
+epics:
+    - complexity: medium
+      depends_on: []
+      description: Orthographic camera with drag-pan (mouse drag) and scroll-zoom (mouse wheel, logarithmic scale). Multiple terminals as Mesh2d quads freely positioned and potentially overlapping in world space.
+      estimate_hours: 12
+      id: E1
+      locked: false
+      name: 2D Pan-and-Zoom Canvas
+      path: 01-2d-pan-and-zoom-canvas
+      status: pending
+estimate_hours: 12
+id: P6.M1
+locked: false
+name: 2D Demo Mode
+status: pending

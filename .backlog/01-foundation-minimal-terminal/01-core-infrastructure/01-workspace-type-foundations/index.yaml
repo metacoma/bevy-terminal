@@ -1,0 +1,48 @@
+complexity: medium
+depends_on: []
+estimate_hours: 8
+id: P1.M1.E1
+locked: false
+name: Workspace & Type Foundations
+status: pending
+tasks:
+    - complexity: medium
+      depends_on: []
+      estimate_hours: 2
+      file: T001-set-up-cargo-workspace-with-li.todo
+      id: T001
+      priority: critical
+      status: pending
+      title: Set up Cargo workspace with lib and demo crates
+    - complexity: low
+      depends_on: []
+      estimate_hours: 1
+      file: T002-add-phase-1-dependencies.todo
+      id: T002
+      priority: critical
+      status: pending
+      title: Add Phase 1 dependencies
+    - complexity: medium
+      depends_on: []
+      estimate_hours: 2
+      file: T003-define-core-ecs-components-and.todo
+      id: T003
+      priority: high
+      status: pending
+      title: Define core ECS components and events
+    - complexity: low
+      depends_on: []
+      estimate_hours: 1
+      file: T004-define-config-and-error-types.todo
+      id: T004
+      priority: high
+      status: pending
+      title: Define config and error types
+    - complexity: medium
+      depends_on: []
+      estimate_hours: 2
+      file: T005-implement-plugin-skeleton-with.todo
+      id: T005
+      priority: high
+      status: pending
+      title: Implement plugin skeleton with system sets

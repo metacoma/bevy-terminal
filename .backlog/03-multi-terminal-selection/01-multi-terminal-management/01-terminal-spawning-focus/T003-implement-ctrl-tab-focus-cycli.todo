@@ -1,0 +1,13 @@
+---
+complexity: low
+depends_on: []
+estimate_hours: 1
+id: P3.M1.E1.T003
+priority: medium
+status: pending
+tags:
+    - idea
+    - planning
+title: Implement Ctrl+Tab focus cycling
+---
+In focus system: detect Ctrl+Tab keypress. Collect all terminal entities, find current focused index, advance to (index+1) % count. Remove/add TerminalFocused accordingly. Acceptance: Ctrl+Tab cycles through all terminals in order.

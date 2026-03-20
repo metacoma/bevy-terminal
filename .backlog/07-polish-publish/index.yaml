@@ -1,0 +1,27 @@
+complexity: medium
+depends_on: []
+estimate_hours: 32
+id: P7
+locked: false
+milestones:
+    - complexity: high
+      depends_on: []
+      description: API documentation, error handling audit, logging audit, performance profiling, test suite.
+      estimate_hours: 24
+      id: M1
+      locked: false
+      name: Quality Assurance
+      path: 01-quality-assurance
+      status: pending
+    - complexity: medium
+      depends_on: []
+      description: Feature flags, cargo publish dry-run, crates.io release of bevy_terminal 0.1.0.
+      estimate_hours: 8
+      id: M2
+      locked: false
+      name: Release
+      path: 02-release
+      status: pending
+name: Polish & Publish
+status: pending
+weeks: 1

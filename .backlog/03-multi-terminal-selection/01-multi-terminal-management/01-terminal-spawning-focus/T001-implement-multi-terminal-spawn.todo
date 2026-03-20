@@ -1,0 +1,13 @@
+---
+complexity: medium
+depends_on: []
+estimate_hours: 3
+id: P3.M1.E1.T001
+priority: high
+status: pending
+tags:
+    - idea
+    - planning
+title: Implement multi-terminal spawning
+---
+Modify spawn_terminal_system to handle multiple SpawnTerminal events per frame. Each terminal gets independent PTY, EventLoop thread, backend entry in TerminalInstances. Position terminals in world space via Transform component. Demo: spawn 4 terminals in a 2x2 grid layout. Acceptance: 4 independent terminals running different shells simultaneously.

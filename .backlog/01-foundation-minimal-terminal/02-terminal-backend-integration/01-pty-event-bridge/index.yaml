@@ -1,0 +1,49 @@
+complexity: high
+depends_on:
+    - P1.M1.E1
+estimate_hours: 16
+id: P1.M2.E1
+locked: false
+name: PTY & Event Bridge
+status: pending
+tasks:
+    - complexity: medium
+      depends_on: []
+      estimate_hours: 2
+      file: T001-implement-bevyeventlistener.todo
+      id: T001
+      priority: critical
+      status: pending
+      title: Implement BevyEventListener
+    - complexity: high
+      depends_on: []
+      estimate_hours: 3
+      file: T002-implement-terminalbackend-and.todo
+      id: T002
+      priority: critical
+      status: pending
+      title: Implement TerminalBackend and TerminalInstances
+    - complexity: high
+      depends_on: []
+      estimate_hours: 4
+      file: T003-implement-spawn-terminal-syste.todo
+      id: T003
+      priority: critical
+      status: pending
+      title: Implement spawn_terminal_system
+    - complexity: high
+      depends_on: []
+      estimate_hours: 3
+      file: T004-implement-drain-events-and-ext.todo
+      id: T004
+      priority: critical
+      status: pending
+      title: Implement drain_events and extract_state systems
+    - complexity: low
+      depends_on: []
+      estimate_hours: 1
+      file: T005-implement-terminal-cleanup-sys.todo
+      id: T005
+      priority: high
+      status: pending
+      title: Implement terminal_cleanup_system

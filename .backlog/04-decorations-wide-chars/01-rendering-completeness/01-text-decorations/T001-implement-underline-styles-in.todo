@@ -1,0 +1,13 @@
+---
+complexity: medium
+depends_on: []
+estimate_hours: 3
+id: P4.M1.E1.T001
+priority: medium
+status: pending
+tags:
+    - idea
+    - planning
+title: Implement underline styles in shader
+---
+Update terminal.wgsl: when FLAG_UNDERLINE (0x0004) is set, draw decoration at bottom of cell. Underline style from flags bits: single (1px line at y=85%), double (two 1px lines at y=82% and y=88%), undercurl (sin wave: sin(in_cell_uv.x * PI * 4) at baseline, 2px amplitude), dotted (line with step(0.5, fract(x * cell_width / 2)) gaps), dashed (line with step(0.5, fract(x * cell_width / 6)) gaps). Use fg color or dedicated underline color if available. Acceptance: echo -e '\e[4munderline\e[0m' shows underline, echo -e '\e[4:3mundercurl\e[0m' shows wave.

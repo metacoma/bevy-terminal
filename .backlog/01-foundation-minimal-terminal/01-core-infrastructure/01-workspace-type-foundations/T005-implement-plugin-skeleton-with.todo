@@ -1,0 +1,13 @@
+---
+complexity: medium
+depends_on: []
+estimate_hours: 2
+id: P1.M1.E1.T005
+priority: high
+status: pending
+tags:
+    - idea
+    - planning
+title: Implement plugin skeleton with system sets
+---
+Create plugin.rs: BevyTerminalPlugin (top-level), TerminalCorePlugin, TerminalRenderPlugin, TerminalInputPlugin. Define TerminalSet enum (Lifecycle, ExtractState, Input, Resize, Cleanup). Register empty systems in correct schedule phases (PreUpdate, Update, PostUpdate). Register events and resources. Create lib.rs with pub mod re-exports. Acceptance: app.add_plugins(BevyTerminalPlugin) compiles and runs without panic.

@@ -1,0 +1,13 @@
+---
+complexity: medium
+depends_on: []
+estimate_hours: 2
+id: P3.M1.E1.T004
+priority: medium
+status: pending
+tags:
+    - idea
+    - planning
+title: Implement visual focus indicator
+---
+When terminal has TerminalFocused: render a colored border (e.g., blue/white outline) around the terminal quad. Options: (a) slightly larger background quad behind the terminal, (b) border effect in shader using edge detection on UV coords, (c) separate border mesh entity. Unfocused terminals: dimmed border or no border. Acceptance: focused terminal is visually distinguishable from unfocused ones.

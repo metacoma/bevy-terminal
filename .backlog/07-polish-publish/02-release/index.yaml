@@ -1,0 +1,17 @@
+complexity: medium
+depends_on: []
+epics:
+    - complexity: low
+      depends_on: []
+      description: 'Feature flags: default_font (bundle monospace font), trace_io (verbose PTY I/O logging), serde (serializable config types). Cargo publish --dry-run. Final crates.io release of bevy_terminal 0.1.0.'
+      estimate_hours: 8
+      id: E1
+      locked: false
+      name: Publishing
+      path: 01-publishing
+      status: pending
+estimate_hours: 8
+id: P7.M2
+locked: false
+name: Release
+status: pending

@@ -1,0 +1,26 @@
+complexity: medium
+depends_on: []
+epics:
+    - complexity: medium
+      depends_on: []
+      description: 'macOS: verify rustix-openpty works, fix any platform-specific PTY issues. Windows: test ConPTY path via alacritty_terminal::tty (Win10 1809+), handle ConPTY quirks (no italic). Platform-specific input: Cmd key on macOS, Windows key mappings.'
+      estimate_hours: 12
+      id: E1
+      locked: false
+      name: macOS & Windows PTY
+      path: 01-macos-windows-pty
+      status: pending
+    - complexity: medium
+      depends_on: []
+      description: 'GitHub Actions CI workflow: build + test on Linux, macOS, Windows. Matrix strategy for all three platforms. Cargo clippy + cargo test gates.'
+      estimate_hours: 8
+      id: E2
+      locked: false
+      name: CI Pipeline
+      path: 02-ci-pipeline
+      status: pending
+estimate_hours: 20
+id: P5.M1
+locked: false
+name: Platform Support
+status: pending

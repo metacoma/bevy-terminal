@@ -1,0 +1,13 @@
+---
+complexity: high
+depends_on: []
+estimate_hours: 3
+id: P2.M1.E1.T003
+priority: high
+status: pending
+tags:
+    - idea
+    - planning
+title: Implement Ctrl and Alt modifier handling
+---
+Ctrl+key: map to control codes (Ctrl+A=0x01 through Ctrl+Z=0x1A, Ctrl+C=0x03). Alt+key: prefix with ESC byte. Shift+Tab=ESC[Z. Combined modifiers: use xterm modifier parameter (1+shift+2*alt+4*ctrl) for modified special keys like Shift+Arrow=ESC[1;2A. Track ModifierKeys resource from ButtonInput<KeyCode>. Acceptance: Ctrl+C interrupts running process, Ctrl+D sends EOF, Alt+B/F word navigation in bash.

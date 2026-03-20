@@ -1,0 +1,36 @@
+complexity: medium
+depends_on: []
+estimate_hours: 40
+id: P6
+locked: false
+milestones:
+    - complexity: medium
+      depends_on: []
+      description: Orthographic camera with drag-pan and scroll-zoom, terminal positioning.
+      estimate_hours: 12
+      id: M1
+      locked: false
+      name: 2D Demo Mode
+      path: 01-2d-demo-mode
+      status: pending
+    - complexity: high
+      depends_on: []
+      description: TerminalMaterial3d, perspective camera with orbit controls, terminal planes in 3D space.
+      estimate_hours: 16
+      id: M2
+      locked: false
+      name: 3D Demo Mode
+      path: 02-3d-demo-mode
+      status: pending
+    - complexity: medium
+      depends_on: []
+      description: Mode toggle, terminal spawn UI, close buttons, default theme, smooth animations.
+      estimate_hours: 12
+      id: M3
+      locked: false
+      name: Demo UI & Polish
+      path: 03-demo-ui-polish
+      status: pending
+name: Demo App & 3D Mode
+status: pending
+weeks: 2

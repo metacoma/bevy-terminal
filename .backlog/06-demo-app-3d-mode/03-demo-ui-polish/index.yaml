@@ -1,0 +1,17 @@
+complexity: medium
+depends_on: []
+epics:
+    - complexity: medium
+      depends_on: []
+      description: Mode toggle (F1 to switch 2D/3D, terminal state persists). Terminal spawn UI (Ctrl+N, drag to position). Per-terminal close button. Default theme with nice monospace font. Smooth camera animations.
+      estimate_hours: 12
+      id: E1
+      locked: false
+      name: Demo Interface & Polish
+      path: 01-demo-interface-polish
+      status: pending
+estimate_hours: 12
+id: P6.M3
+locked: false
+name: Demo UI & Polish
+status: pending

@@ -1,0 +1,13 @@
+---
+complexity: medium
+depends_on: []
+estimate_hours: 2
+id: P4.M2.E1.T001
+priority: medium
+status: pending
+tags:
+    - idea
+    - planning
+title: Handle OSC 52 clipboard events
+---
+In drain_terminal_events_system: handle Event::ClipboardStore(clipboard_type, text) by writing to system clipboard. Handle Event::ClipboardLoad(clipboard_type, callback) by reading system clipboard and calling callback with content. Use arboard crate or Bevy's clipboard access (if available via bevy_winit). Acceptance: programs that use OSC 52 (e.g., some vim configs) can read/write clipboard.

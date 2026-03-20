@@ -1,0 +1,13 @@
+---
+complexity: medium
+depends_on: []
+estimate_hours: 4
+id: P7.M1.E1.T003
+priority: high
+status: pending
+tags:
+    - idea
+    - planning
+title: Write unit tests for core logic
+---
+Unit tests for: (1) key translation - arrow keys in normal/app cursor mode, ctrl codes, alt prefix, function keys, modifier params, (2) color resolution - Named, Indexed 0-255, Spec, (3) cell packing - PackedCell round-trip, flags encoding, color packing/unpacking. Use #[test] in each module. Acceptance: cargo test passes, covers critical pure-logic functions.

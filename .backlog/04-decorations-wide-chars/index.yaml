@@ -1,0 +1,27 @@
+complexity: medium
+depends_on: []
+estimate_hours: 24
+id: P4
+locked: false
+milestones:
+    - complexity: medium
+      depends_on: []
+      description: Underline styles, strikethrough, wide characters, dynamic glyph rasterization.
+      estimate_hours: 16
+      id: M1
+      locked: false
+      name: Rendering Completeness
+      path: 01-rendering-completeness
+      status: pending
+    - complexity: medium
+      depends_on: []
+      description: OSC 52 clipboard protocol, Bevy/winit clipboard bridge.
+      estimate_hours: 8
+      id: M2
+      locked: false
+      name: System Integration
+      path: 02-system-integration
+      status: pending
+name: Decorations & Wide Chars
+status: pending
+weeks: 1

@@ -1,0 +1,13 @@
+---
+complexity: medium
+depends_on: []
+estimate_hours: 2
+id: P5.M1.E1.T003
+priority: medium
+status: pending
+tags:
+    - idea
+    - planning
+title: Handle platform-specific input differences
+---
+macOS: map Cmd key appropriately (Cmd+C for copy, Cmd+V for paste, not Ctrl). Windows: handle Windows key, AltGr for international keyboards. Detect platform at runtime and adjust key translation accordingly. Acceptance: copy/paste shortcuts work natively on each platform.

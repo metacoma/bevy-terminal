@@ -1,0 +1,13 @@
+---
+complexity: high
+depends_on: []
+estimate_hours: 3
+id: P7.M1.E1.T004
+priority: medium
+status: pending
+tags:
+    - idea
+    - planning
+title: Write integration test for terminal spawning
+---
+Integration test: create Bevy App with BevyTerminalPlugin, send SpawnTerminal event, run for N frames, verify terminal entity exists with expected components, send input bytes, verify output appears in extracted state. May need headless Bevy (no window) or minimal render. Acceptance: cargo test --test integration passes.

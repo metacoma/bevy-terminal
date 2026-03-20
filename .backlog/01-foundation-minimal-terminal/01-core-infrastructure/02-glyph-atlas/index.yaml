@@ -1,0 +1,41 @@
+complexity: high
+depends_on:
+    - P1.M1.E1
+estimate_hours: 10
+id: P1.M1.E2
+locked: false
+name: Glyph Atlas
+status: pending
+tasks:
+    - complexity: high
+      depends_on: []
+      estimate_hours: 3
+      file: T001-implement-glyphatlas-resource.todo
+      id: T001
+      priority: critical
+      status: pending
+      title: Implement GlyphAtlas resource with cosmic-text
+    - complexity: medium
+      depends_on: []
+      estimate_hours: 3
+      file: T002-pre-render-ascii-and-box-drawi.todo
+      id: T002
+      priority: high
+      status: pending
+      title: Pre-render ASCII and box-drawing glyphs
+    - complexity: medium
+      depends_on: []
+      estimate_hours: 2
+      file: T003-pack-glyphs-into-atlas-image-w.todo
+      id: T003
+      priority: high
+      status: pending
+      title: Pack glyphs into atlas Image with grid layout
+    - complexity: low
+      depends_on: []
+      estimate_hours: 2
+      file: T004-build-glyph-coordinate-mapping.todo
+      id: T004
+      priority: high
+      status: pending
+      title: Build glyph coordinate mapping

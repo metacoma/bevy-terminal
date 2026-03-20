@@ -1,0 +1,13 @@
+---
+complexity: medium
+depends_on: []
+estimate_hours: 3
+id: P7.M1.E1.T001
+priority: medium
+status: pending
+tags:
+    - idea
+    - planning
+title: Write Rustdoc for all public types
+---
+Add doc comments to all pub types, traits, functions in bevy_terminal. Include: BevyTerminalPlugin, Terminal, TerminalConfig, SpawnTerminal, TerminalEvent, TerminalMaterial, GlyphAtlas, all components and events. Each type gets a brief description and usage example where appropriate. Acceptance: cargo doc --no-deps produces clean docs with no warnings.

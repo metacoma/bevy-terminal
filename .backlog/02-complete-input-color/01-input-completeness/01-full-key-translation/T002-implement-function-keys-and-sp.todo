@@ -1,0 +1,13 @@
+---
+complexity: medium
+depends_on: []
+estimate_hours: 2
+id: P2.M1.E1.T002
+priority: high
+status: pending
+tags:
+    - idea
+    - planning
+title: Implement function keys and special keys
+---
+F1-F12 escape sequences (F1=ESC OP through F12=ESC[24~). Insert=ESC[2~, Delete=ESC[3~, PgUp=ESC[5~, PgDn=ESC[6~. Acceptance: F1 triggers help in programs that use it, Delete key works.

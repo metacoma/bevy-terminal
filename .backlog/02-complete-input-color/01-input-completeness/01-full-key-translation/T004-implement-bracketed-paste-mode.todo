@@ -1,0 +1,13 @@
+---
+complexity: low
+depends_on: []
+estimate_hours: 1
+id: P2.M1.E1.T004
+priority: medium
+status: pending
+tags:
+    - idea
+    - planning
+title: Implement bracketed paste mode
+---
+When pasting text and terminal mode contains BRACKETED_PASTE, wrap pasted text with ESC[200~ prefix and ESC[201~ suffix. Create paste.rs helper. Acceptance: pasting multi-line text in vim/neovim doesn't trigger auto-indent chaos.

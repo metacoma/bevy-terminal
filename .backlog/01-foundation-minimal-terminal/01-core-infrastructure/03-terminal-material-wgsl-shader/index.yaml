@@ -1,0 +1,41 @@
+complexity: high
+depends_on:
+    - P1.M1.E2
+estimate_hours: 10
+id: P1.M1.E3
+locked: false
+name: Terminal Material & WGSL Shader
+status: pending
+tasks:
+    - complexity: medium
+      depends_on: []
+      estimate_hours: 2
+      file: T001-define-packedcell-and-terminal.todo
+      id: T001
+      priority: critical
+      status: pending
+      title: Define PackedCell and TerminalRenderParams structs
+    - complexity: high
+      depends_on: []
+      estimate_hours: 3
+      file: T002-implement-terminalmaterial-wit.todo
+      id: T002
+      priority: critical
+      status: pending
+      title: Implement TerminalMaterial with AsBindGroup
+    - complexity: high
+      depends_on: []
+      estimate_hours: 4
+      file: T003-write-minimal-terminal-wgsl-fr.todo
+      id: T003
+      priority: critical
+      status: pending
+      title: Write minimal terminal.wgsl fragment shader
+    - complexity: medium
+      depends_on: []
+      estimate_hours: 2
+      file: T004-implement-cell-buffer-sync-hel.todo
+      id: T004
+      priority: high
+      status: pending
+      title: Implement cell buffer sync helpers

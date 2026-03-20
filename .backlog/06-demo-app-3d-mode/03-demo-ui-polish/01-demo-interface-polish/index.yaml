@@ -1,0 +1,32 @@
+complexity: medium
+depends_on: []
+estimate_hours: 12
+id: P6.M3.E1
+locked: false
+name: Demo Interface & Polish
+status: pending
+tasks:
+    - complexity: medium
+      depends_on: []
+      estimate_hours: 3
+      file: T001-implement-f1-mode-toggle-betwe.todo
+      id: T001
+      priority: medium
+      status: pending
+      title: Implement F1 mode toggle between 2D and 3D
+    - complexity: low
+      depends_on: []
+      estimate_hours: 2
+      file: T002-implement-terminal-close-butto.todo
+      id: T002
+      priority: low
+      status: pending
+      title: Implement terminal close button
+    - complexity: medium
+      depends_on: []
+      estimate_hours: 3
+      file: T003-demo-polish-default-theme-font.todo
+      id: T003
+      priority: low
+      status: pending
+      title: 'Demo polish: default theme, font, animations'

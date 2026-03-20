@@ -1,14 +1,15 @@
 ---
 claimed_at: "2026-03-20T00:22:13Z"
 claimed_by: cli-user
-completed_at: null
+completed_at: "2026-03-20T00:22:13Z"
 complexity: low
 depends_on: []
+duration_minutes: 0.00076119485
 estimate_hours: 1
 id: P1.M1.E1.T004
 priority: high
 started_at: "2026-03-20T00:22:13Z"
-status: in_progress
+status: done
 tags: []
 title: Define config and error types
 ---

@@ -39,7 +39,7 @@ tasks:
       file: T004-define-config-and-error-types.todo
       id: T004
       priority: high
-      status: in_progress
+      status: done
       tags: []
       title: Define config and error types
     - complexity: medium

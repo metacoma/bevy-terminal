@@ -10,12 +10,12 @@ use crate::render::cell_buffer::PackedCell;
 use super::TerminalInstances;
 
 pub fn drain_terminal_events_system(
-    query: Query<(Entity, &TerminalBackendId)>,
+    query: Query<(Entity, &TerminalBackendId), Without<TerminalExited>>,
     instances: Res<TerminalInstances>,
     mut event_writer: MessageWriter<TerminalEvent>,
     mut commands: Commands,
 ) {
-    // Build a lookup from backend_id -> entity.
+    // Build a lookup from backend_id -> entity (only for entities not already exited).
     let id_to_entity: std::collections::HashMap<u64, Entity> = query
         .iter()
         .map(|(e, bid)| (bid.0, e))

@@ -110,7 +110,6 @@ fn handle_terminal_close(
 ) {
     if closing.is_none() {
         if let Some(entity) = exited_query.iter().next() {
-            commands.entity(entity).remove::<TerminalExited>();
             *closing = Some(ClosingTerminal {
                 timer: 0.0,
                 duration: 0.2,

@@ -171,11 +171,10 @@ pub fn spawn_terminal_system(
 }
 
 pub fn terminal_cleanup_system(
-    query: Query<(Entity, &TerminalBackendId), With<TerminalExited>>,
+    query: Query<&TerminalBackendId, With<TerminalExited>>,
     mut instances: ResMut<TerminalInstances>,
-    mut commands: Commands,
 ) {
-    for (entity, backend_id) in query.iter() {
+    for backend_id in query.iter() {
         if let Some(mut backend) = instances.remove(backend_id.0) {
             // Signal shutdown by sending Msg::Shutdown via the sender.
             let _ = backend.sender.send(Msg::Shutdown);
@@ -185,7 +184,6 @@ pub fn terminal_cleanup_system(
             }
             log::info!("Terminal backend {} cleaned up", backend_id.0);
         }
-        commands.entity(entity).despawn();
     }
 }
 

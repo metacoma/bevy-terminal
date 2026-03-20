@@ -117,8 +117,8 @@ fn fragment(mesh: VertexOutput) -> @location(0) vec4<f32> {
         && u32(cursor_col) == col && u32(cursor_row) == row
         && params.cursor_style > 0u {
 
-        // Blink: visible when sin(time * pi) > 0 (approximately half the time)
-        let blink = sin(params.time * 3.14159);
+        // Blink: visible when sin(time * 2*pi*freq) > 0. freq ~1.5 Hz.
+        let blink = sin(params.time * 9.42478);
         if blink > 0.0 {
             var cursor_alpha = 0.0;
             switch params.cursor_style {

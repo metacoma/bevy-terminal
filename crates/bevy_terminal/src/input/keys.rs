@@ -1,6 +1,6 @@
 use alacritty_terminal::event_loop::Msg;
 use alacritty_terminal::term::TermMode;
-use bevy::input::keyboard::{Key, KeyboardInput};
+use bevy::input::keyboard::{Key, KeyCode, KeyboardInput};
 use bevy::input::ButtonState;
 use bevy::prelude::*;
 
@@ -13,6 +13,7 @@ pub fn keyboard_input_system(
     mut key_events: MessageReader<KeyboardInput>,
     query: Query<&TerminalBackendId, With<TerminalFocused>>,
     instances: Res<TerminalInstances>,
+    keys: Res<ButtonInput<KeyCode>>,
     mut terminal_input_writer: MessageWriter<TerminalInput>,
 ) {
     let Ok(backend_id) = query.single() else {
@@ -30,12 +31,14 @@ pub fn keyboard_input_system(
         .map(|term| *term.mode())
         .unwrap_or(TermMode::empty());
 
+    let ctrl = keys.pressed(KeyCode::ControlLeft) || keys.pressed(KeyCode::ControlRight);
+
     for event in key_events.read() {
         if event.state != ButtonState::Pressed {
             continue;
         }
 
-        let bytes = key_to_bytes(&event.logical_key, mode);
+        let bytes = key_to_bytes(&event.logical_key, mode, ctrl);
         if bytes.is_empty() {
             continue;
         }
@@ -50,10 +53,32 @@ pub fn keyboard_input_system(
 }
 
 /// Convert a Bevy logical key to the byte sequence the terminal expects.
-/// Uses terminal mode to determine CSI vs SS3 for cursor/function keys.
-fn key_to_bytes(key: &Key, mode: TermMode) -> Vec<u8> {
+fn key_to_bytes(key: &Key, mode: TermMode, ctrl: bool) -> Vec<u8> {
     let app_cursor = mode.contains(TermMode::APP_CURSOR);
-    let _app_keypad = mode.contains(TermMode::APP_KEYPAD);
+
+    // Ctrl+letter: generate control codes 0x01-0x1A.
+    if ctrl {
+        if let Key::Character(s) = key {
+            let ch = s.as_str();
+            if ch.len() == 1 {
+                let c = ch.as_bytes()[0];
+                if c.is_ascii_lowercase() {
+                    return vec![c - b'a' + 1];
+                }
+                if c.is_ascii_uppercase() {
+                    return vec![c - b'A' + 1];
+                }
+                return match c {
+                    b'[' | b'{' => vec![0x1b],
+                    b']' | b'}' => vec![0x1d],
+                    b'\\' | b'|' => vec![0x1c],
+                    b'_' => vec![0x1f],
+                    b'@' | b' ' => vec![0x00],
+                    _ => Vec::new(),
+                };
+            }
+        }
+    }
 
     match key {
         Key::Character(s) => s.as_str().as_bytes().to_vec(),

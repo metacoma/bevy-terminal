@@ -53,18 +53,12 @@ pub fn keyboard_input_system(
 /// Uses terminal mode to determine CSI vs SS3 for cursor/function keys.
 fn key_to_bytes(key: &Key, mode: TermMode) -> Vec<u8> {
     let app_cursor = mode.contains(TermMode::APP_CURSOR);
-    let app_keypad = mode.contains(TermMode::APP_KEYPAD);
+    let _app_keypad = mode.contains(TermMode::APP_KEYPAD);
 
     match key {
         Key::Character(s) => s.as_str().as_bytes().to_vec(),
         Key::Space => b" ".to_vec(),
-        Key::Enter => {
-            if app_keypad {
-                b"\x1bOM".to_vec()
-            } else {
-                b"\r".to_vec()
-            }
-        }
+        Key::Enter => b"\r".to_vec(),
         Key::Tab => b"\t".to_vec(),
         Key::Backspace => b"\x7f".to_vec(),
         Key::Escape => b"\x1b".to_vec(),

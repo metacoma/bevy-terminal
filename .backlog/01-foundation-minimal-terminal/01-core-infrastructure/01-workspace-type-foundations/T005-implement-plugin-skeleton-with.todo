@@ -1,14 +1,15 @@
 ---
 claimed_at: "2026-03-20T00:22:13Z"
 claimed_by: cli-user
-completed_at: null
+completed_at: "2026-03-20T00:22:13Z"
 complexity: medium
 depends_on: []
+duration_minutes: 0.0016105139333333334
 estimate_hours: 2
 id: P1.M1.E1.T005
 priority: high
 started_at: "2026-03-20T00:22:13Z"
-status: in_progress
+status: done
 tags: []
 title: Implement plugin skeleton with system sets
 ---

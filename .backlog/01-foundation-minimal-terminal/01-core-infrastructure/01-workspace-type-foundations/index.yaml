@@ -4,7 +4,7 @@ estimate_hours: 8
 id: P1.M1.E1
 locked: false
 name: Workspace & Type Foundations
-status: pending
+status: done
 tasks:
     - complexity: medium
       depends_on: []
@@ -48,6 +48,6 @@ tasks:
       file: T005-implement-plugin-skeleton-with.todo
       id: T005
       priority: high
-      status: in_progress
+      status: done
       tags: []
       title: Implement plugin skeleton with system sets

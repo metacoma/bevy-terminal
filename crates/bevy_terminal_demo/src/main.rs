@@ -65,7 +65,7 @@ struct SpawnAnimation {
 /// Animate newly spawned terminals scaling in from 0 to 1.
 fn animate_spawn(
     mut query: Query<(Entity, &mut Transform, &mut SpawnAnimation)>,
-    new_terminals: Query<Entity, (With<Terminal>, Without<SpawnAnimation>)>,
+    new_terminals: Query<Entity, Added<Terminal>>,
     time: Res<Time>,
     mut commands: Commands,
 ) {

@@ -175,7 +175,16 @@ pub fn extract_terminal_state_system(
         // Drop lock before mutating ECS.
         let cursor_col = cursor.point.column.0 as i32;
         let cursor_row = cursor.point.line.0;
-        let cursor_style = cursor.shape as u32;
+        // Map alacritty CursorShape to our shader convention:
+        // shader: 0=hidden, 1=block, 2=bar, 3=underline
+        // alacritty: Block=0, Underline=1, Beam=2, HollowBlock=3, Hidden=4
+        let cursor_style = match cursor.shape {
+            alacritty_terminal::vte::ansi::CursorShape::Block => 1u32,
+            alacritty_terminal::vte::ansi::CursorShape::Underline => 3,
+            alacritty_terminal::vte::ansi::CursorShape::Beam => 2,
+            alacritty_terminal::vte::ansi::CursorShape::HollowBlock => 1, // render as block for now
+            alacritty_terminal::vte::ansi::CursorShape::Hidden => 0,
+        };
         drop(term);
 
         cell_data.cells = cells;

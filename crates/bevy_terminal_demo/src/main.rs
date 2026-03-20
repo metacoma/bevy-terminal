@@ -21,7 +21,7 @@ fn main() {
         )
         .add_plugins(BevyTerminalPlugin)
         .add_systems(Startup, setup)
-        .add_systems(Update, (auto_focus_terminal, handle_terminal_close))
+        .add_systems(Update, (auto_focus_terminal, handle_terminal_close, animate_spawn))
         .run();
 }
 
@@ -55,13 +55,51 @@ fn auto_focus_terminal(
     }
 }
 
+/// Marker component for the scale-in animation on spawn.
+#[derive(Component)]
+struct SpawnAnimation {
+    timer: f32,
+    duration: f32,
+}
+
+/// Animate newly spawned terminals scaling in from 0 to 1.
+fn animate_spawn(
+    mut query: Query<(Entity, &mut Transform, &mut SpawnAnimation)>,
+    new_terminals: Query<Entity, (With<Terminal>, Without<SpawnAnimation>)>,
+    time: Res<Time>,
+    mut commands: Commands,
+) {
+    // Tag new terminals with the spawn animation.
+    for entity in new_terminals.iter() {
+        commands.entity(entity).insert(SpawnAnimation {
+            timer: 0.0,
+            duration: 0.1,
+        });
+    }
+
+    for (entity, mut transform, mut anim) in query.iter_mut() {
+        anim.timer += time.delta_secs();
+        let t = (anim.timer / anim.duration).clamp(0.0, 1.0);
+
+        // Ease-out quad: snappy scale-in.
+        let scale = t * (2.0 - t); // equivalent to 1 - (1-t)^2
+
+        transform.scale = Vec3::splat(scale);
+
+        if t >= 1.0 {
+            transform.scale = Vec3::ONE;
+            commands.entity(entity).remove::<SpawnAnimation>();
+        }
+    }
+}
+
 struct ClosingTerminal {
     timer: f32,
     duration: f32,
     entity: Entity,
 }
 
-/// Shrink-animate a closing terminal, then respawn a fresh one.
+/// Shrink-animate a closing terminal (0.2s), then respawn a fresh one.
 fn handle_terminal_close(
     exited_query: Query<Entity, (With<Terminal>, With<TerminalExited>)>,
     mut closing: Local<Option<ClosingTerminal>>,
@@ -70,13 +108,12 @@ fn handle_terminal_close(
     mut commands: Commands,
     mut spawn_writer: MessageWriter<SpawnTerminal>,
 ) {
-    // Detect exit — intercept before cleanup despawns it.
     if closing.is_none() {
         if let Some(entity) = exited_query.iter().next() {
             commands.entity(entity).remove::<TerminalExited>();
             *closing = Some(ClosingTerminal {
                 timer: 0.0,
-                duration: 0.25,
+                duration: 0.2,
                 entity,
             });
         }
@@ -86,8 +123,8 @@ fn handle_terminal_close(
         c.timer += time.delta_secs();
         let t = (c.timer / c.duration).clamp(0.0, 1.0);
 
-        // Ease-out quad: fast shrink.
-        let scale = 1.0 - t * t;
+        // Ease-in quad: accelerates into nothing.
+        let scale = (1.0 - t) * (1.0 - t);
 
         if let Ok(mut transform) = transform_query.get_mut(c.entity) {
             transform.scale = Vec3::splat(scale);
@@ -96,7 +133,6 @@ fn handle_terminal_close(
         if t >= 1.0 {
             commands.entity(c.entity).despawn();
             *closing = None;
-            // Respawn a new terminal.
             spawn_terminal(&mut spawn_writer);
         }
     }

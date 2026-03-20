@@ -1,13 +1,15 @@
 ---
+claimed_at: "2026-03-20T02:39:12Z"
+claimed_by: cli-user
+completed_at: null
 complexity: high
 depends_on: []
 estimate_hours: 3
 id: P1.M1.E2.T001
 priority: critical
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-20T02:39:12Z"
+status: in_progress
+tags: []
 title: Implement GlyphAtlas resource with cosmic-text
 ---
 Create render/atlas.rs. GlyphAtlas resource holds: FontSystem, SwashCache, atlas Image handle, HashMap<GlyphKey, GlyphAtlasEntry> (char -> atlas coords), FontMetrics (cell_width, cell_height, baseline_offset), AtlasPacker state. GlyphKey = (char, bold: bool, italic: bool). GlyphAtlasEntry = { x: u16, y: u16, w: u16, h: u16 }. Initialize FontSystem with a bundled monospace font. Acceptance: GlyphAtlas::new() succeeds, font metrics are reasonable (e.g. cell_width ~8-10px at 14pt).

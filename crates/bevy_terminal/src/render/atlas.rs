@@ -59,8 +59,8 @@ impl GlyphAtlas {
         let cell_pixel_height = cell_height.ceil() as u32;
 
         // Estimate glyph count: ASCII printable (95) + box-drawing (128) + block elements (32) = 255
-        // Multiply by 1 (only regular variant for Phase 1), add some headroom
-        let estimated_glyphs: u32 = 300;
+        // Need room for bold/italic variants requested on demand
+        let estimated_glyphs: u32 = 1024;
         let atlas_cols = (estimated_glyphs as f32).sqrt().ceil() as u32;
         let atlas_rows = estimated_glyphs.div_ceil(atlas_cols);
 
@@ -159,7 +159,21 @@ impl GlyphAtlas {
         }
 
         let image = images.get_mut(&self.image_handle)?;
-        self.rasterize_glyph(key, font_size, image)
+        if let Some(entry) = self.rasterize_glyph(key, font_size, image) {
+            return Some(entry);
+        }
+
+        // Fall back to the regular (non-bold, non-italic) variant.
+        if bold || italic {
+            let fallback_key = GlyphKey {
+                character,
+                bold: false,
+                italic: false,
+            };
+            return self.glyph_map.get(&fallback_key).copied();
+        }
+
+        None
     }
 
     /// Allocate the next slot in the atlas grid.

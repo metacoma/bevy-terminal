@@ -4,6 +4,7 @@ use bevy::prelude::*;
 
 use crate::components::*;
 use crate::events::TerminalEvent;
+use crate::render::atlas::GlyphAtlas;
 use crate::render::cell_buffer::PackedCell;
 
 use super::TerminalInstances;
@@ -84,8 +85,12 @@ pub fn drain_terminal_events_system(
 pub fn extract_terminal_state_system(
     mut query: Query<(Entity, &TerminalBackendId, &mut TerminalCellData), With<TerminalDirty>>,
     instances: Res<TerminalInstances>,
+    mut atlas: ResMut<GlyphAtlas>,
+    mut images: ResMut<Assets<Image>>,
     mut commands: Commands,
 ) {
+    let font_size = 14.0; // TODO: get from config
+
     for (entity, backend_id, mut cell_data) in query.iter_mut() {
         let Some(backend) = instances.get(backend_id.0) else {
             continue;
@@ -101,7 +106,7 @@ pub fn extract_terminal_state_system(
         let num_lines = term.screen_lines();
         let total_cells = num_cols * num_lines;
 
-        // Pre-fill with empty cells (space, white-on-black for Phase 1).
+        // Pre-fill with empty cells.
         let mut cells = vec![PackedCell::default(); total_cells];
 
         let cursor = content.cursor;
@@ -123,10 +128,12 @@ pub fn extract_terminal_state_system(
             // Map cell flags to our PackedCell flags.
             let mut flags: u16 = 0;
             let cell_flags = indexed.cell.flags;
-            if cell_flags.contains(Flags::BOLD) {
+            let is_bold = cell_flags.contains(Flags::BOLD);
+            let is_italic = cell_flags.contains(Flags::ITALIC);
+            if is_bold {
                 flags |= crate::render::cell_buffer::FLAG_BOLD;
             }
-            if cell_flags.contains(Flags::ITALIC) {
+            if is_italic {
                 flags |= crate::render::cell_buffer::FLAG_ITALIC;
             }
             if cell_flags.contains(Flags::UNDERLINE) {
@@ -151,11 +158,18 @@ pub fn extract_terminal_state_system(
                 flags |= crate::render::cell_buffer::FLAG_WIDE_SPACER;
             }
 
-            // Phase 1: white-on-black, atlas coords (0,0) as placeholder.
+            // Get the character and look up its atlas coordinates.
+            let ch = indexed.cell.c;
+            let (atlas_x, atlas_y) = atlas
+                .get_or_rasterize(ch, is_bold, is_italic, font_size, &mut images)
+                .map(|e| (e.atlas_x, e.atlas_y))
+                .unwrap_or((0, 0));
+
+            // White-on-black for Phase 1 (color resolution in Phase 2).
             let fg = [0xFF, 0xFF, 0xFF, 0xFF];
             let bg = [0x00, 0x00, 0x00, 0xFF];
 
-            cells[idx] = PackedCell::new(0, 0, flags, fg, bg);
+            cells[idx] = PackedCell::new(atlas_x, atlas_y, flags, fg, bg);
         }
 
         // Drop lock before mutating ECS.

@@ -1,15 +1,22 @@
+use bevy::asset::AssetPlugin;
 use bevy::prelude::*;
 use bevy_terminal::{BevyTerminalPlugin, SpawnTerminal, Terminal, TerminalConfig, TerminalFocused};
 
 fn main() {
     App::new()
-        .add_plugins(DefaultPlugins.set(WindowPlugin {
-            primary_window: Some(Window {
-                title: "bevy-terminal demo".into(),
+        .add_plugins(DefaultPlugins
+            .set(WindowPlugin {
+                primary_window: Some(Window {
+                    title: "bevy-terminal demo".into(),
+                    ..default()
+                }),
                 ..default()
-            }),
-            ..default()
-        }))
+            })
+            .set(AssetPlugin {
+                file_path: concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets").to_string(),
+                ..default()
+            })
+        )
         .add_plugins(BevyTerminalPlugin)
         .add_systems(Startup, setup)
         .add_systems(Update, auto_focus_terminal)

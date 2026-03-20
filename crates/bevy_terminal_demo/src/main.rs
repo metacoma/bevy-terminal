@@ -55,55 +55,67 @@ fn auto_focus_terminal(
     }
 }
 
-/// Marker component for the scale-in animation on spawn.
+/// Tracks the spawn slide-in animation.
 #[derive(Component)]
 struct SpawnAnimation {
     timer: f32,
     duration: f32,
+    base_y: f32,
 }
 
-/// Animate newly spawned terminals scaling in from 0 to 1.
+const SPAWN_SLIDE_OFFSET: f32 = 15.0;
+const SPAWN_SCALE_START: f32 = 0.8;
+
+/// Animate newly spawned terminals: scale 0.8→1, slide down, ease-out cubic.
 fn animate_spawn(
     mut query: Query<(Entity, &mut Transform, &mut SpawnAnimation)>,
     new_terminals: Query<Entity, Added<Terminal>>,
     time: Res<Time>,
     mut commands: Commands,
 ) {
-    // Tag new terminals with the spawn animation.
     for entity in new_terminals.iter() {
         commands.entity(entity).insert(SpawnAnimation {
             timer: 0.0,
-            duration: 0.1,
+            duration: 0.15,
+            base_y: 0.0, // will be set on first animation tick
         });
     }
 
     for (entity, mut transform, mut anim) in query.iter_mut() {
+        if anim.timer == 0.0 {
+            anim.base_y = transform.translation.y;
+        }
         anim.timer += time.delta_secs();
         let t = (anim.timer / anim.duration).clamp(0.0, 1.0);
 
-        // Ease-out quad: snappy scale-in.
-        let scale = t * (2.0 - t); // equivalent to 1 - (1-t)^2
+        // Ease-out cubic: smooth deceleration.
+        let ease = 1.0 - (1.0 - t).powi(3);
 
+        let scale = SPAWN_SCALE_START + (1.0 - SPAWN_SCALE_START) * ease;
         transform.scale = Vec3::splat(scale);
+
+        // Slide down from above.
+        transform.translation.y = anim.base_y + SPAWN_SLIDE_OFFSET * (1.0 - ease);
 
         if t >= 1.0 {
             transform.scale = Vec3::ONE;
+            transform.translation.y = anim.base_y;
             commands.entity(entity).remove::<SpawnAnimation>();
         }
     }
 }
 
 enum CloseState {
-    Animating { timer: f32, duration: f32, entity: Entity },
+    Animating { timer: f32, duration: f32, entity: Entity, base_y: f32 },
     /// Entity despawned, spawn new terminal next frame.
     WaitingToRespawn,
 }
 
-/// Shrink-animate a closing terminal (0.2s), then respawn a fresh one.
+/// Shrink-animate a closing terminal, then respawn a fresh one.
 fn handle_terminal_close(
+    mut transforms: Query<&mut Transform>,
     exited_query: Query<Entity, (With<Terminal>, With<TerminalExited>)>,
     mut state: Local<Option<CloseState>>,
-    mut transform_query: Query<&mut Transform>,
     time: Res<Time>,
     mut commands: Commands,
     mut spawn_writer: MessageWriter<SpawnTerminal>,
@@ -111,21 +123,30 @@ fn handle_terminal_close(
     match state.as_mut() {
         None => {
             if let Some(entity) = exited_query.iter().next() {
+                let base_y = transforms
+                    .get(entity)
+                    .map(|t| t.translation.y)
+                    .unwrap_or(0.0);
                 *state = Some(CloseState::Animating {
                     timer: 0.0,
-                    duration: 0.2,
+                    duration: 0.15,
                     entity,
+                    base_y,
                 });
             }
         }
-        Some(CloseState::Animating { timer, duration, entity }) => {
+        Some(CloseState::Animating { timer, duration, entity, base_y }) => {
             *timer += time.delta_secs();
             let t = (*timer / *duration).clamp(0.0, 1.0);
 
-            let scale = (1.0 - t) * (1.0 - t);
+            // Ease-in cubic: accelerates out.
+            let ease = t * t * t;
 
-            if let Ok(mut transform) = transform_query.get_mut(*entity) {
+            let scale = 1.0 - (1.0 - SPAWN_SCALE_START) * ease;
+
+            if let Ok(mut transform) = transforms.get_mut(*entity) {
                 transform.scale = Vec3::splat(scale);
+                transform.translation.y = *base_y - SPAWN_SLIDE_OFFSET * ease;
             }
 
             if t >= 1.0 {

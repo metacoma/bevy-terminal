@@ -1,13 +1,15 @@
 ---
+claimed_at: "2026-03-20T00:22:12Z"
+claimed_by: cli-user
+completed_at: null
 complexity: medium
 depends_on: []
 estimate_hours: 2
 id: P1.M1.E1.T001
 priority: critical
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-20T00:22:12Z"
+status: in_progress
+tags: []
 title: Set up Cargo workspace with lib and demo crates
 ---
 Convert root Cargo.toml to workspace manifest. Create crates/bevy_terminal/Cargo.toml (library) and crates/bevy_terminal_demo/Cargo.toml (binary). Move src/main.rs to demo crate. Create lib.rs skeleton. Acceptance: cargo build succeeds for both crates.

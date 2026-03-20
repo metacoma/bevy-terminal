@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
-use bevy::prelude::*;
 use bevy::asset::RenderAssetUsages;
+use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use cosmic_text::{
     Attrs, Buffer, Family, FontSystem, Metrics, Shaping, Style, SwashCache, SwashContent, Weight,
@@ -13,6 +13,7 @@ pub struct GlyphKey {
     pub character: char,
     pub bold: bool,
     pub italic: bool,
+    pub is_wide: bool,
 }
 
 /// Location of a glyph within the atlas grid.
@@ -20,6 +21,7 @@ pub struct GlyphKey {
 pub struct GlyphAtlasEntry {
     pub atlas_x: u16,
     pub atlas_y: u16,
+    pub is_wide: bool,
 }
 
 /// Font metrics derived from the monospace font.
@@ -41,6 +43,7 @@ pub struct GlyphAtlas {
     pub atlas_cols: u32,
     pub atlas_rows: u32,
     pub next_slot: (u32, u32),
+    pub font_size: f32,
     cell_pixel_width: u32,
     cell_pixel_height: u32,
 }
@@ -52,8 +55,7 @@ impl GlyphAtlas {
         let swash_cache = SwashCache::new();
 
         // Measure cell dimensions using a reference character
-        let (cell_width, cell_height, baseline_offset) =
-            measure_cell(&mut font_system, font_size);
+        let (cell_width, cell_height, baseline_offset) = measure_cell(&mut font_system, font_size);
 
         let cell_pixel_width = cell_width.ceil() as u32;
         let cell_pixel_height = cell_height.ceil() as u32;
@@ -98,6 +100,7 @@ impl GlyphAtlas {
             atlas_cols,
             atlas_rows,
             next_slot: (0, 0),
+            font_size,
             cell_pixel_width,
             cell_pixel_height,
         };
@@ -125,12 +128,15 @@ impl GlyphAtlas {
         }
 
         // Pre-render all initial glyphs (regular variant only for Phase 1)
-        let image = images.get_mut(&image_handle).expect("atlas image just created");
+        let image = images
+            .get_mut(&image_handle)
+            .expect("atlas image just created");
         for ch in chars_to_render {
             let key = GlyphKey {
                 character: ch,
                 bold: false,
                 italic: false,
+                is_wide: false,
             };
             atlas.rasterize_glyph(key, font_size, image);
         }
@@ -139,12 +145,14 @@ impl GlyphAtlas {
     }
 
     /// Look up or rasterize a glyph on demand.
+    /// When `wide` is true, the glyph will be rasterized into a 2-cell-wide atlas slot.
     /// Returns `None` if the atlas is full and the glyph hasn't been cached.
     pub fn get_or_rasterize(
         &mut self,
         character: char,
         bold: bool,
         italic: bool,
+        wide: bool,
         font_size: f32,
         images: &mut Assets<Image>,
     ) -> Option<GlyphAtlasEntry> {
@@ -152,6 +160,7 @@ impl GlyphAtlas {
             character,
             bold,
             italic,
+            is_wide: wide,
         };
 
         if let Some(entry) = self.glyph_map.get(&key) {
@@ -163,12 +172,21 @@ impl GlyphAtlas {
             return Some(entry);
         }
 
+        // Atlas may be full -- try growing it and retrying
+        if self.grow_atlas(images) {
+            let image = images.get_mut(&self.image_handle)?;
+            if let Some(entry) = self.rasterize_glyph(key, font_size, image) {
+                return Some(entry);
+            }
+        }
+
         // Fall back to the regular (non-bold, non-italic) variant.
         if bold || italic {
             let fallback_key = GlyphKey {
                 character,
                 bold: false,
                 italic: false,
+                is_wide: wide,
             };
             return self.glyph_map.get(&fallback_key).copied();
         }
@@ -176,10 +194,27 @@ impl GlyphAtlas {
         None
     }
 
-    /// Allocate the next slot in the atlas grid.
+    /// Allocate the next slot(s) in the atlas grid.
+    /// `slot_width` is 1 for normal glyphs, 2 for wide characters.
     /// Returns `None` if the atlas is full.
-    fn allocate_slot(&mut self) -> Option<(u32, u32)> {
+    fn allocate_slot(&mut self, slot_width: u32) -> Option<(u32, u32)> {
         let (col, row) = self.next_slot;
+        if row >= self.atlas_rows {
+            log::error!(
+                "Glyph atlas is full ({} x {} slots). Cannot allocate more glyphs.",
+                self.atlas_cols,
+                self.atlas_rows
+            );
+            return None;
+        }
+
+        // For wide slots, if there's not enough room on this row, wrap to next row.
+        let (col, row) = if col + slot_width > self.atlas_cols {
+            (0, row + 1)
+        } else {
+            (col, row)
+        };
+
         if row >= self.atlas_rows {
             log::error!(
                 "Glyph atlas is full ({} x {} slots). Cannot allocate more glyphs.",
@@ -191,8 +226,8 @@ impl GlyphAtlas {
 
         let slot = (col, row);
 
-        // Advance to next slot
-        let next_col = col + 1;
+        // Advance past all consumed columns
+        let next_col = col + slot_width;
         if next_col >= self.atlas_cols {
             self.next_slot = (0, row + 1);
         } else {
@@ -209,11 +244,13 @@ impl GlyphAtlas {
         font_size: f32,
         image: &mut Image,
     ) -> Option<GlyphAtlasEntry> {
-        let slot = self.allocate_slot()?;
+        let slot_width = if key.is_wide { 2u32 } else { 1u32 };
+        let slot = self.allocate_slot(slot_width)?;
 
         let entry = GlyphAtlasEntry {
             atlas_x: slot.0 as u16,
             atlas_y: slot.1 as u16,
+            is_wide: key.is_wide,
         };
 
         // Space gets an empty slot
@@ -243,12 +280,18 @@ impl GlyphAtlas {
             Shaping::Advanced,
             None,
         );
+
+        // For wide glyphs, allow the buffer width to span 2 cells
+        let buffer_pixel_width = self.cell_pixel_width as f32 * slot_width as f32 * 2.0;
         buffer.set_size(
             &mut self.font_system,
-            Some(self.cell_pixel_width as f32 * 2.0),
+            Some(buffer_pixel_width),
             Some(self.cell_pixel_height as f32 * 2.0),
         );
         buffer.shape_until_scroll(&mut self.font_system, true);
+
+        // The blit region spans slot_width cells horizontally
+        let blit_cell_w = self.cell_pixel_width * slot_width;
 
         // Rasterize via layout runs
         let mut rendered = false;
@@ -256,10 +299,9 @@ impl GlyphAtlas {
             for glyph in run.glyphs.iter() {
                 let physical = glyph.physical((0., run.line_y), 1.0);
 
-                let glyph_image = self.swash_cache.get_image_uncached(
-                    &mut self.font_system,
-                    physical.cache_key,
-                );
+                let glyph_image = self
+                    .swash_cache
+                    .get_image_uncached(&mut self.font_system, physical.cache_key);
 
                 if let Some(glyph_img) = glyph_image {
                     blit_glyph_to_atlas(
@@ -270,8 +312,9 @@ impl GlyphAtlas {
                         &BlitParams {
                             slot_col: slot.0,
                             slot_row: slot.1,
-                            cell_w: self.cell_pixel_width,
+                            cell_w: blit_cell_w,
                             cell_h: self.cell_pixel_height,
+                            base_cell_w: self.cell_pixel_width,
                         },
                     );
                     rendered = true;
@@ -289,6 +332,45 @@ impl GlyphAtlas {
 
         self.glyph_map.insert(key, entry);
         Some(entry)
+    }
+
+    /// Grow the atlas by doubling the number of rows, mutating the image in-place.
+    /// This preserves the existing image handle so all materials remain valid.
+    fn grow_atlas(&mut self, images: &mut Assets<Image>) -> bool {
+        let old_rows = self.atlas_rows;
+        let new_rows = old_rows * 2;
+        let atlas_pixel_width = self.atlas_cols * self.cell_pixel_width;
+        let new_pixel_height = new_rows * self.cell_pixel_height;
+
+        log::warn!(
+            "Glyph atlas full, growing from {} to {} rows ({} x {} pixels)",
+            old_rows,
+            new_rows,
+            atlas_pixel_width,
+            new_pixel_height
+        );
+
+        let Some(image) = images.get_mut(&self.image_handle) else {
+            return false;
+        };
+
+        // Resize the image data in-place, extending with zeroes.
+        let new_size = (atlas_pixel_width * new_pixel_height * 4) as usize;
+        if let Some(data) = image.data.as_mut() {
+            data.resize(new_size, 0);
+        } else {
+            return false;
+        }
+
+        // Update the texture descriptor to match the new dimensions.
+        image.texture_descriptor.size = Extent3d {
+            width: atlas_pixel_width,
+            height: new_pixel_height,
+            depth_or_array_layers: 1,
+        };
+
+        self.atlas_rows = new_rows;
+        true
     }
 }
 
@@ -323,8 +405,11 @@ fn measure_cell(font_system: &mut FontSystem, font_size: f32) -> (f32, f32, f32)
 struct BlitParams {
     slot_col: u32,
     slot_row: u32,
+    /// Total width of the blit region (cell_pixel_width * slot_width).
     cell_w: u32,
     cell_h: u32,
+    /// Base cell width (single cell), used to compute the pixel origin.
+    base_cell_w: u32,
 }
 
 /// Blit a rasterized swash glyph image into the atlas at the given grid slot.
@@ -335,7 +420,13 @@ fn blit_glyph_to_atlas(
     atlas_image: &mut Image,
     params: &BlitParams,
 ) {
-    let BlitParams { slot_col, slot_row, cell_w, cell_h } = *params;
+    let BlitParams {
+        slot_col,
+        slot_row,
+        cell_w,
+        cell_h,
+        base_cell_w,
+    } = *params;
     let atlas_data = match atlas_image.data.as_mut() {
         Some(data) => data,
         None => return,
@@ -346,11 +437,11 @@ fn blit_glyph_to_atlas(
     let img_w = placement.width as i32;
     let img_h = placement.height as i32;
 
-    // The glyph's origin in atlas pixel coordinates
-    let origin_x = (slot_col * cell_w) as i32 + glyph_x + placement.left;
+    // The pixel origin uses base_cell_w for column addressing (slot_col is in base-cell units)
+    let origin_x = (slot_col * base_cell_w) as i32 + glyph_x + placement.left;
     let origin_y = (slot_row * cell_h) as i32 + glyph_y - placement.top;
 
-    let slot_x_min = (slot_col * cell_w) as i32;
+    let slot_x_min = (slot_col * base_cell_w) as i32;
     let slot_y_min = (slot_row * cell_h) as i32;
     let slot_x_max = slot_x_min + cell_w as i32;
     let slot_y_max = slot_y_min + cell_h as i32;
@@ -453,14 +544,51 @@ mod tests {
             atlas_cols: 2,
             atlas_rows: 2,
             next_slot: (0, 0),
+            font_size: 14.0,
             cell_pixel_width: 8,
             cell_pixel_height: 16,
         };
 
-        assert_eq!(atlas.allocate_slot(), Some((0, 0)));
-        assert_eq!(atlas.allocate_slot(), Some((1, 0)));
-        assert_eq!(atlas.allocate_slot(), Some((0, 1)));
-        assert_eq!(atlas.allocate_slot(), Some((1, 1)));
-        assert_eq!(atlas.allocate_slot(), None); // full
+        assert_eq!(atlas.allocate_slot(1), Some((0, 0)));
+        assert_eq!(atlas.allocate_slot(1), Some((1, 0)));
+        assert_eq!(atlas.allocate_slot(1), Some((0, 1)));
+        assert_eq!(atlas.allocate_slot(1), Some((1, 1)));
+        assert_eq!(atlas.allocate_slot(1), None); // full
+    }
+
+    #[test]
+    fn allocate_wide_slot_wraps_row() {
+        let mut atlas = GlyphAtlas {
+            image_handle: Handle::default(),
+            font_system: FontSystem::new(),
+            swash_cache: SwashCache::new(),
+            metrics: FontMetrics {
+                cell_width: 8.0,
+                cell_height: 16.0,
+                baseline_offset: 12.0,
+            },
+            glyph_map: HashMap::new(),
+            atlas_cols: 3,
+            atlas_rows: 3,
+            next_slot: (0, 0),
+            font_size: 14.0,
+            cell_pixel_width: 8,
+            cell_pixel_height: 16,
+        };
+
+        // Allocate a single-width slot at (0,0)
+        assert_eq!(atlas.allocate_slot(1), Some((0, 0)));
+        // Now at (1,0). A wide slot needs 2 cols, but only 2 remain (cols 1,2) -- fits.
+        assert_eq!(atlas.allocate_slot(2), Some((1, 0)));
+        // Now at (0,1) after wrapping. Allocate single at (0,1).
+        assert_eq!(atlas.allocate_slot(1), Some((0, 1)));
+        // Now at (1,1). Single at (1,1).
+        assert_eq!(atlas.allocate_slot(1), Some((1, 1)));
+        // Now at (2,1). Wide needs 2 cols but only 1 remains -- wraps to (0,2).
+        assert_eq!(atlas.allocate_slot(2), Some((0, 2)));
+        // Now at (2,2). Only 1 col remains, single fits.
+        assert_eq!(atlas.allocate_slot(1), Some((2, 2)));
+        // Full now.
+        assert_eq!(atlas.allocate_slot(1), None);
     }
 }

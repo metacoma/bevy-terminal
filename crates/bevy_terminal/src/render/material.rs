@@ -29,7 +29,7 @@ pub struct TerminalRenderParams {
     pub atlas_size: Vec2,
     /// Cursor position: (col, row), (-1, -1) if hidden
     pub cursor_pos: IVec2,
-    /// Cursor style: 0=hidden, 1=block, 2=bar, 3=underline
+    /// Cursor style: 0=hidden, 1=block, 2=bar, 3=underline, 4=hollow_block
     pub cursor_style: u32,
     /// Cursor color (RGBA)
     pub cursor_color: Vec4,

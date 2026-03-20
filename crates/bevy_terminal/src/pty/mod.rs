@@ -18,6 +18,24 @@ use crate::events::SpawnTerminal;
 
 use event_listener::BevyEventListener;
 
+// ## Cross-platform PTY support
+//
+// This module relies on `alacritty_terminal::tty` which abstracts platform
+// differences internally:
+//
+// - **Linux**: Uses rustix-openpty for POSIX PTY allocation.
+// - **macOS**: Uses POSIX PTY (similar to Linux). The default shell is
+//   `/bin/zsh` (resolved by `alacritty_terminal::tty::Shell::default()`).
+//   Signal handling (SIGINT, SIGTSTP, etc.) is identical to Linux.
+// - **Windows**: Uses ConPTY (Console Pseudo Terminal). The default shell is
+//   `cmd.exe` or `powershell.exe` (resolved by `Shell::default()`). The
+//   `escape_args` field in `tty::Options` is Windows-only and gated with
+//   `#[cfg(target_os = "windows")]`.
+//
+// When `TerminalConfig::shell` is `None`, the platform default is used.
+// Environment variables are passed as a `HashMap<String, String>` which works
+// on all platforms (PATH separator differences are handled by the OS).
+
 pub struct TerminalBackend {
     pub term: Arc<FairMutex<Term<BevyEventListener>>>,
     pub sender: EventLoopSender,
@@ -65,6 +83,7 @@ pub fn spawn_terminal_system(
     mut messages: MessageReader<SpawnTerminal>,
     mut instances: ResMut<TerminalInstances>,
     mut commands: Commands,
+    atlas: Option<Res<crate::render::atlas::GlyphAtlas>>,
 ) {
     for msg in messages.read() {
         let config = &msg.config;
@@ -76,16 +95,18 @@ pub fn spawn_terminal_system(
         let event_listener = BevyEventListener::new(event_tx);
 
         // 3. Determine shell.
-        let shell = config.shell.as_ref().map(|s| {
-            tty::Shell::new(s.clone(), Vec::new())
-        });
+        let shell = config
+            .shell
+            .as_ref()
+            .map(|s| tty::Shell::new(s.clone(), Vec::new()));
 
         // 4. Build PTY options.
         let pty_options = tty::Options {
             shell,
-            working_directory: config.working_directory.clone().or_else(|| {
-                std::env::current_dir().ok()
-            }),
+            working_directory: config
+                .working_directory
+                .clone()
+                .or_else(|| std::env::current_dir().ok()),
             drain_on_exit: false,
             env: config.env.clone(),
             #[cfg(target_os = "windows")]
@@ -155,12 +176,17 @@ pub fn spawn_terminal_system(
         let backend_id = instances.insert(backend);
 
         // 13. Spawn Bevy entity.
+        let (cell_width, cell_height) = atlas
+            .as_ref()
+            .map(|a| (a.metrics.cell_width, a.metrics.cell_height))
+            .unwrap_or((8.0, 16.0));
         commands.spawn((
             Terminal,
             TerminalDimensions {
                 cols: config.cols,
                 rows: config.rows,
-                ..Default::default()
+                cell_width,
+                cell_height,
             },
             TerminalBackendId(backend_id),
             TerminalDirty,
@@ -172,10 +198,11 @@ pub fn spawn_terminal_system(
 }
 
 pub fn terminal_cleanup_system(
-    query: Query<&TerminalBackendId, With<TerminalExited>>,
+    query: Query<(Entity, &TerminalBackendId, Option<&TerminalBorder>), With<TerminalExited>>,
     mut instances: ResMut<TerminalInstances>,
+    mut commands: Commands,
 ) {
-    for backend_id in query.iter() {
+    for (entity, backend_id, border) in query.iter() {
         if let Some(mut backend) = instances.remove(backend_id.0) {
             // Signal shutdown by sending Msg::Shutdown via the sender.
             let _ = backend.sender.send(Msg::Shutdown);
@@ -185,6 +212,12 @@ pub fn terminal_cleanup_system(
             }
             log::info!("Terminal backend {} cleaned up", backend_id.0);
         }
+        // Despawn the border entity if it exists.
+        if let Some(border) = border {
+            commands.entity(border.0).despawn();
+        }
+        // Despawn the terminal entity itself.
+        commands.entity(entity).despawn();
     }
 }
 

@@ -1,5 +1,5 @@
-use bevy::prelude::*;
 use crate::config::TerminalConfig;
+use bevy::prelude::*;
 
 /// Message to request spawning a new terminal.
 #[derive(Message, Debug)]

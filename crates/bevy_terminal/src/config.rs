@@ -3,6 +3,16 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 
 /// Configuration for a terminal instance.
+///
+/// ## Platform defaults
+///
+/// When `shell` is `None`, `alacritty_terminal` selects the platform default:
+/// - **Linux**: `$SHELL` or `/bin/bash`
+/// - **macOS**: `$SHELL` or `/bin/zsh`
+/// - **Windows**: `cmd.exe` (or `powershell.exe` depending on alacritty version)
+///
+/// The `env` map is passed to the child process. PATH separator differences
+/// (`:` on Unix, `;` on Windows) are handled by the OS, not by this config.
 #[derive(Debug, Clone)]
 pub struct TerminalConfig {
     pub shell: Option<String>,

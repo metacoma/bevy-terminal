@@ -46,9 +46,14 @@ pub struct TerminalExited {
     pub status: Option<i32>,
 }
 
+/// Links a border entity to its terminal entity.
+#[derive(Component, Debug)]
+pub struct TerminalBorder(pub Entity);
+
 /// Theme data component attached to each terminal entity.
 #[derive(Component, Debug, Clone)]
 pub struct TerminalThemeData(pub crate::config::TerminalTheme);
+
 
 /// CPU-side extracted cell data, ready for GPU packing.
 /// Stored as a component to decouple extraction from rendering.

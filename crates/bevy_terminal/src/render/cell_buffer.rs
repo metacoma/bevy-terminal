@@ -27,14 +27,19 @@ pub const FLAG_WIDE_CHAR: u16 = 0x0080;
 pub const FLAG_WIDE_SPACER: u16 = 0x0100;
 pub const FLAG_SELECTED: u16 = 0x0200;
 
+// Underline style stored in bits 10-12 (3 bits = 8 values).
+// Style values: 0=none, 1=single, 2=double, 3=curly, 4=dotted, 5=dashed
+pub const FLAG_UNDERLINE_STYLE_MASK: u16 = 0x1C00; // bits 10-12
+pub const FLAG_UNDERLINE_STYLE_SHIFT: u16 = 10;
+pub const UNDERLINE_STYLE_NONE: u16 = 0;
+pub const UNDERLINE_STYLE_SINGLE: u16 = 1;
+pub const UNDERLINE_STYLE_DOUBLE: u16 = 2;
+pub const UNDERLINE_STYLE_CURLY: u16 = 3;
+pub const UNDERLINE_STYLE_DOTTED: u16 = 4;
+pub const UNDERLINE_STYLE_DASHED: u16 = 5;
+
 impl PackedCell {
-    pub fn new(
-        atlas_x: u16,
-        atlas_y: u16,
-        flags: u16,
-        fg: [u8; 4],
-        bg: [u8; 4],
-    ) -> Self {
+    pub fn new(atlas_x: u16, atlas_y: u16, flags: u16, fg: [u8; 4], bg: [u8; 4]) -> Self {
         Self {
             glyph: (atlas_x as u32) | ((atlas_y as u32) << 16),
             flags: flags as u32,

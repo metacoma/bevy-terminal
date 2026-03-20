@@ -8,7 +8,120 @@ use crate::components::{TerminalBackendId, TerminalFocused};
 use crate::events::TerminalInput;
 use crate::pty::TerminalInstances;
 
+use super::focus::is_ctrl_tab;
+
+/// Check whether the key event constitutes a copy shortcut on the current platform.
+/// macOS: Cmd+C or Ctrl+Shift+C. Linux/Windows: Ctrl+Shift+C.
+#[cfg(target_os = "macos")]
+fn is_copy_shortcut(keys: &ButtonInput<KeyCode>, key: &Key) -> bool {
+    let super_key = keys.pressed(KeyCode::SuperLeft) || keys.pressed(KeyCode::SuperRight);
+    let shift = keys.pressed(KeyCode::ShiftLeft) || keys.pressed(KeyCode::ShiftRight);
+    let ctrl = keys.pressed(KeyCode::ControlLeft) || keys.pressed(KeyCode::ControlRight);
+
+    if let Key::Character(s) = key {
+        if s.as_str().eq_ignore_ascii_case("c") {
+            return super_key || (ctrl && shift);
+        }
+    }
+    false
+}
+
+#[cfg(not(target_os = "macos"))]
+fn is_copy_shortcut(keys: &ButtonInput<KeyCode>, key: &Key) -> bool {
+    let ctrl = keys.pressed(KeyCode::ControlLeft) || keys.pressed(KeyCode::ControlRight);
+    let shift = keys.pressed(KeyCode::ShiftLeft) || keys.pressed(KeyCode::ShiftRight);
+    if ctrl && shift
+        && let Key::Character(s) = key {
+            return s.as_str().eq_ignore_ascii_case("c");
+        }
+    false
+}
+
+/// Check whether the key event constitutes a paste shortcut on the current platform.
+/// macOS: Cmd+V or Ctrl+Shift+V. Linux/Windows: Ctrl+Shift+V.
+#[cfg(target_os = "macos")]
+fn is_paste_shortcut(keys: &ButtonInput<KeyCode>, key: &Key) -> bool {
+    let super_key = keys.pressed(KeyCode::SuperLeft) || keys.pressed(KeyCode::SuperRight);
+    let shift = keys.pressed(KeyCode::ShiftLeft) || keys.pressed(KeyCode::ShiftRight);
+    let ctrl = keys.pressed(KeyCode::ControlLeft) || keys.pressed(KeyCode::ControlRight);
+
+    if let Key::Character(s) = key {
+        if s.as_str().eq_ignore_ascii_case("v") {
+            return super_key || (ctrl && shift);
+        }
+    }
+    false
+}
+
+#[cfg(not(target_os = "macos"))]
+fn is_paste_shortcut(keys: &ButtonInput<KeyCode>, key: &Key) -> bool {
+    let ctrl = keys.pressed(KeyCode::ControlLeft) || keys.pressed(KeyCode::ControlRight);
+    let shift = keys.pressed(KeyCode::ShiftLeft) || keys.pressed(KeyCode::ShiftRight);
+    if ctrl && shift
+        && let Key::Character(s) = key {
+            return s.as_str().eq_ignore_ascii_case("v");
+        }
+    false
+}
+
+/// Copy the focused terminal's current selection to the system clipboard.
+fn handle_copy(backend: &crate::pty::TerminalBackend) {
+    let text = backend
+        .term
+        .try_lock_unfair()
+        .and_then(|term| term.selection_to_string());
+
+    if let Some(text) = text {
+        match arboard::Clipboard::new() {
+            Ok(mut clipboard) => {
+                if let Err(e) = clipboard.set_text(&text) {
+                    log::warn!("Failed to copy to clipboard: {e}");
+                }
+            }
+            Err(e) => {
+                log::warn!("Failed to open clipboard for copy: {e}");
+            }
+        }
+    }
+}
+
+/// Paste from the system clipboard into the focused terminal's PTY.
+fn handle_paste(backend: &crate::pty::TerminalBackend, mode: TermMode) {
+    let text = match arboard::Clipboard::new() {
+        Ok(mut clipboard) => match clipboard.get_text() {
+            Ok(text) => text,
+            Err(e) => {
+                log::warn!("Failed to read clipboard: {e}");
+                return;
+            }
+        },
+        Err(e) => {
+            log::warn!("Failed to open clipboard for paste: {e}");
+            return;
+        }
+    };
+
+    if text.is_empty() {
+        return;
+    }
+
+    let bytes: Vec<u8> = if mode.contains(TermMode::BRACKETED_PASTE) {
+        let mut buf = Vec::with_capacity(text.len() + 12);
+        buf.extend_from_slice(b"\x1b[200~");
+        buf.extend_from_slice(text.as_bytes());
+        buf.extend_from_slice(b"\x1b[201~");
+        buf
+    } else {
+        text.into_bytes()
+    };
+
+    let _ = backend.sender.send(Msg::Input(bytes.into()));
+}
+
 /// System that reads Bevy keyboard events and forwards them to the focused terminal's PTY.
+///
+/// Platform-specific copy/paste shortcuts (Cmd+C/V on macOS, Ctrl+Shift+C/V on
+/// Linux/Windows) are intercepted and handled directly rather than forwarded to the PTY.
 pub fn keyboard_input_system(
     mut key_events: MessageReader<KeyboardInput>,
     query: Query<&TerminalBackendId, With<TerminalFocused>>,
@@ -16,6 +129,12 @@ pub fn keyboard_input_system(
     keys: Res<ButtonInput<KeyCode>>,
     mut terminal_input_writer: MessageWriter<TerminalInput>,
 ) {
+    // If Ctrl+Tab was consumed for focus cycling, drain all key events this frame.
+    if is_ctrl_tab(&keys) {
+        for _ in key_events.read() {}
+        return;
+    }
+
     let Ok(backend_id) = query.single() else {
         return;
     };
@@ -35,10 +154,18 @@ pub fn keyboard_input_system(
     let alt = keys.pressed(KeyCode::AltLeft) || keys.pressed(KeyCode::AltRight);
     let shift = keys.pressed(KeyCode::ShiftLeft) || keys.pressed(KeyCode::ShiftRight);
 
-    // TODO: Integrate clipboard paste support (Ctrl+Shift+V) when Bevy clipboard API is available.
-
     for event in key_events.read() {
         if event.state != ButtonState::Pressed {
+            continue;
+        }
+
+        // Intercept platform-specific copy/paste shortcuts.
+        if is_copy_shortcut(&keys, &event.logical_key) {
+            handle_copy(backend);
+            continue;
+        }
+        if is_paste_shortcut(&keys, &event.logical_key) {
+            handle_paste(backend, mode);
             continue;
         }
 

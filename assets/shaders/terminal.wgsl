@@ -27,6 +27,10 @@ const FLAG_WIDE_CHAR: u32   = 0x0080u;
 const FLAG_WIDE_SPACER: u32 = 0x0100u;
 const FLAG_SELECTED: u32    = 0x0200u;
 
+// Underline style in bits 10-12 (3 bits): 0=none, 1=single, 2=double, 3=curly, 4=dotted, 5=dashed
+const FLAG_UNDERLINE_STYLE_SHIFT: u32 = 10u;
+const FLAG_UNDERLINE_STYLE_MASK: u32  = 0x1C00u;
+
 @group(#{MATERIAL_BIND_GROUP}) @binding(0) var<storage, read> cell_buffer: array<u32>;
 @group(#{MATERIAL_BIND_GROUP}) @binding(1) var glyph_atlas: texture_2d<f32>;
 @group(#{MATERIAL_BIND_GROUP}) @binding(2) var glyph_sampler: sampler;
@@ -85,7 +89,12 @@ fn fragment(mesh: VertexOutput) -> @location(0) vec4<f32> {
         fg = vec4<f32>(fg.rgb * 0.66, fg.a);
     }
 
-    // Compute atlas UV for glyph sampling
+    // Compute atlas UV for glyph sampling.
+    // Wide characters: the glyph is rasterized into a 2-cell-wide atlas slot.
+    // FLAG_WIDE_CHAR (left cell): atlas coords point to the first cell — normal sampling
+    //   maps [0,1] screen -> first atlas cell (left half of glyph). No UV change needed.
+    // FLAG_WIDE_SPACER (right cell): atlas coords are set to glyph_x+1 by the bridge,
+    //   pointing to the second atlas cell (right half of glyph). Normal sampling works.
     let atlas_uv = (vec2<f32>(f32(glyph_x), f32(glyph_y)) + in_cell_uv) * params.atlas_cell_size;
 
     // Sample glyph alpha from the atlas texture
@@ -100,14 +109,56 @@ fn fragment(mesh: VertexOutput) -> @location(0) vec4<f32> {
     // Mix background and foreground based on glyph alpha
     var color = mix(bg, vec4<f32>(fg.rgb, 1.0), glyph_alpha);
 
-    // Handle underline: draw a line at the bottom ~12.5% of the cell
-    if (flags & FLAG_UNDERLINE) != 0u && in_cell_uv.y > 0.875 {
-        color = vec4<f32>(fg.rgb, 1.0);
+    // Handle underline styles (bits 10-12 encode the style)
+    let underline_style = (flags >> FLAG_UNDERLINE_STYLE_SHIFT) & 0x7u;
+    if underline_style > 0u {
+        var underline_alpha = 0.0;
+        let y = in_cell_uv.y;
+        let x = in_cell_uv.x;
+
+        switch underline_style {
+            case 1u: { // Single underline
+                if y > 0.875 && y < 0.9375 {
+                    underline_alpha = 1.0;
+                }
+            }
+            case 2u: { // Double underline
+                if (y > 0.8125 && y < 0.84375) || (y > 0.90625 && y < 0.9375) {
+                    underline_alpha = 1.0;
+                }
+            }
+            case 3u: { // Undercurl (sin wave)
+                let wave_y = 0.89 + sin(x * 3.14159 * 4.0) * 0.04;
+                let dist = abs(y - wave_y);
+                underline_alpha = smoothstep(0.025, 0.0, dist);
+            }
+            case 4u: { // Dotted underline
+                let dot = step(0.5, fract(x * 4.0));
+                if y > 0.875 && y < 0.9375 {
+                    underline_alpha = dot;
+                }
+            }
+            case 5u: { // Dashed underline
+                let dash = step(0.33, fract(x * 2.0));
+                if y > 0.875 && y < 0.9375 {
+                    underline_alpha = dash;
+                }
+            }
+            default: {}
+        }
+
+        if underline_alpha > 0.0 {
+            color = mix(color, vec4<f32>(fg.rgb, 1.0), underline_alpha);
+        }
     }
 
-    // Handle strikethrough: draw a line at the middle ~6% of the cell
-    if (flags & FLAG_STRIKETHROUGH) != 0u && in_cell_uv.y > 0.47 && in_cell_uv.y < 0.53 {
-        color = vec4<f32>(fg.rgb, 1.0);
+    // Handle strikethrough: antialiased line at the vertical center of the cell
+    if (flags & FLAG_STRIKETHROUGH) != 0u {
+        let dist = abs(in_cell_uv.y - 0.5);
+        let strike_alpha = smoothstep(0.03, 0.0, dist);
+        if strike_alpha > 0.0 {
+            color = mix(color, vec4<f32>(fg.rgb, 1.0), strike_alpha);
+        }
     }
 
     // Cursor rendering
@@ -135,6 +186,14 @@ fn fragment(mesh: VertexOutput) -> @location(0) vec4<f32> {
                 case 3u: {
                     // Underline cursor: horizontal bar at bottom
                     if in_cell_uv.y > 0.875 {
+                        cursor_alpha = 1.0;
+                    }
+                }
+                case 4u: {
+                    // HollowBlock cursor: outline only (top, bottom, left, right edges)
+                    let edge_thickness = 0.08;
+                    if in_cell_uv.x < edge_thickness || in_cell_uv.x > (1.0 - edge_thickness)
+                        || in_cell_uv.y < edge_thickness || in_cell_uv.y > (1.0 - edge_thickness) {
                         cursor_alpha = 1.0;
                     }
                 }

@@ -14,11 +14,11 @@ phases:
       description: 'Full keyboard translation, ANSI color support, cursor rendering, bold/italic font variants, cell attribute flags. Verification: vim with syntax highlighting, htop, cursor blinks.'
       estimate_hours: 48
       id: P2
-      locked: false
+      locked: true
       name: Complete Input & Color
       path: 02-complete-input-color
       priority: high
-      status: pending
+      status: done
       weeks: 2
     - depends_on: []
       description: Multiple terminals with independent PTYs, focus management, text selection, scrollback, damage tracking, terminal resize.

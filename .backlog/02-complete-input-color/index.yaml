@@ -2,7 +2,7 @@ complexity: medium
 depends_on: []
 estimate_hours: 48
 id: P2
-locked: false
+locked: true
 milestones:
     - complexity: high
       depends_on: []
@@ -12,7 +12,7 @@ milestones:
       locked: false
       name: Input Completeness
       path: 01-input-completeness
-      status: pending
+      status: done
     - complexity: high
       depends_on: []
       description: ANSI colors, configurable theme, cursor rendering, bold/italic fonts, cell attribute flags.
@@ -21,7 +21,7 @@ milestones:
       locked: false
       name: Visual Fidelity
       path: 02-visual-fidelity
-      status: pending
+      status: done
 name: Complete Input & Color
-status: pending
+status: done
 weeks: 2

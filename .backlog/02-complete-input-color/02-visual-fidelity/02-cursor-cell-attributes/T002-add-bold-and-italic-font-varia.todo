@@ -1,13 +1,13 @@
 ---
+completed_at: null
 complexity: high
 depends_on: []
 estimate_hours: 4
 id: P2.M2.E2.T002
 priority: high
-status: pending
-tags:
-    - idea
-    - planning
+started_at: null
+status: done
+tags: []
 title: Add bold and italic font variants to atlas
 ---
 Modify GlyphAtlas to support 4 font variants: regular, bold, italic, bold+italic. Atlas layout: variant regions stacked vertically (regular rows 0..N, bold rows N..2N, etc.). Load bold/italic font faces from cosmic-text FontSystem. Rasterize same glyph set for each variant. Map cell bold/italic flags to atlas Y offset: glyph_y += variant_index * variant_row_count. Acceptance: bold text renders with a heavier weight, italic text is slanted.

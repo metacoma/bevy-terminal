@@ -16,14 +16,14 @@ pub fn setup_glyph_atlas(mut commands: Commands, mut images: ResMut<Assets<Image
 /// System that creates Material2d meshes for newly spawned terminals that don't yet have one.
 #[allow(clippy::type_complexity)]
 pub fn setup_terminal_mesh(
-    query: Query<(Entity, &TerminalDimensions, &TerminalCellData), (With<Terminal>, Without<MeshMaterial2d<TerminalMaterial>>)>,
+    query: Query<(Entity, &TerminalDimensions, &TerminalCellData, &TerminalThemeData), (With<Terminal>, Without<MeshMaterial2d<TerminalMaterial>>)>,
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<TerminalMaterial>>,
     mut ssbo_assets: ResMut<Assets<ShaderStorageBuffer>>,
     atlas: Res<GlyphAtlas>,
 ) {
-    for (entity, dims, cell_data) in query.iter() {
+    for (entity, dims, cell_data, theme) in query.iter() {
         let pixel_width = dims.cols as f32 * dims.cell_width;
         let pixel_height = dims.rows as f32 * dims.cell_height;
 
@@ -56,9 +56,19 @@ pub fn setup_terminal_mesh(
                 atlas_size: Vec2::new(atlas_pixel_w, atlas_pixel_h),
                 cursor_pos: IVec2::new(cell_data.cursor_col, cell_data.cursor_row),
                 cursor_style: cell_data.cursor_style,
-                cursor_color: Vec4::new(0.77, 0.78, 0.78, 1.0),
+                cursor_color: Vec4::new(
+                    theme.0.cursor_color[0] as f32 / 255.0,
+                    theme.0.cursor_color[1] as f32 / 255.0,
+                    theme.0.cursor_color[2] as f32 / 255.0,
+                    1.0,
+                ),
                 time: 0.0,
-                selection_color: Vec4::new(0.506, 0.635, 0.745, 0.4),
+                selection_color: Vec4::new(
+                    theme.0.selection_bg[0] as f32 / 255.0,
+                    theme.0.selection_bg[1] as f32 / 255.0,
+                    theme.0.selection_bg[2] as f32 / 255.0,
+                    theme.0.selection_bg[3] as f32 / 255.0,
+                ),
                 _padding: Vec2::ZERO,
             },
         };

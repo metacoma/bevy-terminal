@@ -1,13 +1,13 @@
 ---
+completed_at: null
 complexity: medium
 depends_on: []
 estimate_hours: 2
 id: P2.M2.E1.T003
 priority: medium
-status: pending
-tags:
-    - idea
-    - planning
+started_at: null
+status: done
+tags: []
 title: Implement TerminalTheme configuration
 ---
 Expand TerminalTheme in config.rs: ansi_colors([Color;16]), foreground, background, cursor, selection_bg, selection_fg. Provide TerminalTheme::default() using standard dark theme. Wire theme into pack_terminal_cells: use theme colors when resolving Named/Indexed. Acceptance: changing theme.background changes terminal background color.

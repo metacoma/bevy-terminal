@@ -1,13 +1,16 @@
 ---
+claimed_at: "2026-03-20T02:47:51Z"
+claimed_by: cli-user
+completed_at: "2026-03-20T02:50:10Z"
 complexity: medium
 depends_on: []
+duration_minutes: 2.32121282215
 estimate_hours: 2
 id: P2.M1.E1.T001
 priority: high
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-20T02:47:51Z"
+status: done
+tags: []
 title: Implement arrow keys with APP_CURSOR mode
 ---
 Create input/keys.rs. translate_key_input() function. Arrow keys: Normal mode ESC[A/B/C/D, APP_CURSOR mode ESC O A/B/C/D. Home/End similarly mode-dependent. Read term mode from TerminalRenderState. Acceptance: arrow keys work in bash (command history, cursor movement) and in vim (navigation).

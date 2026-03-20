@@ -1,13 +1,13 @@
 ---
+completed_at: null
 complexity: medium
 depends_on: []
 estimate_hours: 3
 id: P2.M2.E1.T001
 priority: high
-status: pending
-tags:
-    - idea
-    - planning
+started_at: null
+status: done
+tags: []
 title: Implement color resolution module
 ---
 Create render/color.rs. resolve_color(alacritty::ansi::Color, Colors, is_fg) -> [u8; 3]. Handle: Color::Spec(Rgb) -> direct, Color::Named(NamedColor) -> lookup in Colors or DEFAULT_ANSI_COLORS, Color::Indexed(u8) -> 0-15 from ANSI, 16-231 from 6x6x6 cube, 232-255 from grayscale ramp. Implement index_to_rgb() for 256-color palette computation. Acceptance: resolve_color returns correct RGB for all color variants; unit tests for Named, Indexed(0-255), and Spec.

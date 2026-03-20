@@ -83,7 +83,7 @@ pub fn drain_terminal_events_system(
 }
 
 pub fn extract_terminal_state_system(
-    mut query: Query<(Entity, &TerminalBackendId, &mut TerminalCellData), With<TerminalDirty>>,
+    mut query: Query<(Entity, &TerminalBackendId, &mut TerminalCellData, &TerminalThemeData), With<TerminalDirty>>,
     instances: Res<TerminalInstances>,
     mut atlas: ResMut<GlyphAtlas>,
     mut images: ResMut<Assets<Image>>,
@@ -91,7 +91,7 @@ pub fn extract_terminal_state_system(
 ) {
     let font_size = 14.0; // TODO: get from config
 
-    for (entity, backend_id, mut cell_data) in query.iter_mut() {
+    for (entity, backend_id, mut cell_data, theme) in query.iter_mut() {
         let Some(backend) = instances.get(backend_id.0) else {
             continue;
         };
@@ -165,9 +165,10 @@ pub fn extract_terminal_state_system(
                 .map(|e| (e.atlas_x, e.atlas_y))
                 .unwrap_or((0, 0));
 
-            // White-on-black for Phase 1 (color resolution in Phase 2).
-            let fg = [0xFF, 0xFF, 0xFF, 0xFF];
-            let bg = [0x00, 0x00, 0x00, 0xFF];
+            let fg_rgb = crate::render::color::resolve_color(indexed.cell.fg, &theme.0, true);
+            let bg_rgb = crate::render::color::resolve_color(indexed.cell.bg, &theme.0, false);
+            let fg = [fg_rgb[0], fg_rgb[1], fg_rgb[2], 0xFF];
+            let bg = [bg_rgb[0], bg_rgb[1], bg_rgb[2], 0xFF];
 
             cells[idx] = PackedCell::new(atlas_x, atlas_y, flags, fg, bg);
         }

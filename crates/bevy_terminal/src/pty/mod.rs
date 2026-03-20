@@ -165,6 +165,7 @@ pub fn spawn_terminal_system(
             TerminalBackendId(backend_id),
             TerminalDirty,
             TerminalCellData::default(),
+            TerminalThemeData(config.theme.clone()),
             Transform::from_translation(msg.position),
         ));
     }

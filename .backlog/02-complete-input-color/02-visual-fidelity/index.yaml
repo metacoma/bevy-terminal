@@ -9,7 +9,7 @@ epics:
       locked: false
       name: Color System
       path: 01-color-system
-      status: pending
+      status: done
     - complexity: high
       depends_on: []
       description: 'Cursor rendering in shader (block/bar/underline styles, blink via time uniform). Bold/italic font variant regions in glyph atlas (4 variants, Y-offset mapping). INVERSE/DIM/HIDDEN flag handling in shader. Files: render/atlas.rs (variants), terminal.wgsl (cursor + flags)'
@@ -18,9 +18,9 @@ epics:
       locked: false
       name: Cursor & Cell Attributes
       path: 02-cursor-cell-attributes
-      status: pending
+      status: done
 estimate_hours: 32
 id: P2.M2
 locked: false
 name: Visual Fidelity
-status: pending
+status: done

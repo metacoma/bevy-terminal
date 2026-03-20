@@ -32,13 +32,17 @@ pub fn keyboard_input_system(
         .unwrap_or(TermMode::empty());
 
     let ctrl = keys.pressed(KeyCode::ControlLeft) || keys.pressed(KeyCode::ControlRight);
+    let alt = keys.pressed(KeyCode::AltLeft) || keys.pressed(KeyCode::AltRight);
+    let shift = keys.pressed(KeyCode::ShiftLeft) || keys.pressed(KeyCode::ShiftRight);
+
+    // TODO: Integrate clipboard paste support (Ctrl+Shift+V) when Bevy clipboard API is available.
 
     for event in key_events.read() {
         if event.state != ButtonState::Pressed {
             continue;
         }
 
-        let bytes = key_to_bytes(&event.logical_key, mode, ctrl);
+        let bytes = key_to_bytes(&event.logical_key, mode, ctrl, alt, shift);
         if bytes.is_empty() {
             continue;
         }
@@ -52,32 +56,119 @@ pub fn keyboard_input_system(
     }
 }
 
+/// Compute the xterm modifier parameter for combined modifier keys.
+/// Returns 0 when no modifiers are active (meaning no modifier parameter should be added).
+fn modifier_param(shift: bool, alt: bool, ctrl: bool) -> u8 {
+    let val = 1 + (shift as u8) + ((alt as u8) << 1) + ((ctrl as u8) << 2);
+    if val == 1 { 0 } else { val }
+}
+
 /// Convert a Bevy logical key to the byte sequence the terminal expects.
-fn key_to_bytes(key: &Key, mode: TermMode, ctrl: bool) -> Vec<u8> {
+fn key_to_bytes(key: &Key, mode: TermMode, ctrl: bool, alt: bool, shift: bool) -> Vec<u8> {
     let app_cursor = mode.contains(TermMode::APP_CURSOR);
+    let modp = modifier_param(shift, alt, ctrl);
 
     // Ctrl+letter: generate control codes 0x01-0x1A.
-    if ctrl {
-        if let Key::Character(s) = key {
+    if ctrl
+        && let Key::Character(s) = key
+    {
             let ch = s.as_str();
             if ch.len() == 1 {
                 let c = ch.as_bytes()[0];
                 if c.is_ascii_lowercase() {
-                    return vec![c - b'a' + 1];
+                    let mut result = vec![c - b'a' + 1];
+                    if alt {
+                        result.insert(0, 0x1b);
+                    }
+                    return result;
                 }
                 if c.is_ascii_uppercase() {
-                    return vec![c - b'A' + 1];
+                    let mut result = vec![c - b'A' + 1];
+                    if alt {
+                        result.insert(0, 0x1b);
+                    }
+                    return result;
                 }
-                return match c {
-                    b'[' | b'{' => vec![0x1b],
-                    b']' | b'}' => vec![0x1d],
-                    b'\\' | b'|' => vec![0x1c],
-                    b'_' => vec![0x1f],
-                    b'@' | b' ' => vec![0x00],
-                    _ => Vec::new(),
+                let code = match c {
+                    b'[' | b'{' => Some(0x1bu8),
+                    b']' | b'}' => Some(0x1d),
+                    b'\\' | b'|' => Some(0x1c),
+                    b'_' => Some(0x1f),
+                    b'@' | b' ' => Some(0x00),
+                    _ => None,
                 };
+                if let Some(code) = code {
+                    let mut result = vec![code];
+                    if alt {
+                        result.insert(0, 0x1b);
+                    }
+                    return result;
+                }
+                return Vec::new();
             }
         }
+
+    // Shift+Tab -> backtab (ESC[Z).
+    if shift && matches!(key, Key::Tab) {
+        return b"\x1b[Z".to_vec();
+    }
+
+    // Special keys with modifier parameters (xterm format).
+    // Arrow keys with modifiers: ESC[1;{mod}{letter}
+    if modp > 0 {
+        let special = match key {
+            Key::ArrowUp => Some(("1", "A")),
+            Key::ArrowDown => Some(("1", "B")),
+            Key::ArrowRight => Some(("1", "C")),
+            Key::ArrowLeft => Some(("1", "D")),
+            Key::Home => Some(("1", "H")),
+            Key::End => Some(("1", "F")),
+            _ => None,
+        };
+        if let Some((code, suffix)) = special {
+            return format!("\x1b[{};{}{}", code, modp, suffix).into_bytes();
+        }
+
+        // F1-F4 with modifiers: ESC[1;{mod}P/Q/R/S
+        let f1_4 = match key {
+            Key::F1 => Some("P"),
+            Key::F2 => Some("Q"),
+            Key::F3 => Some("R"),
+            Key::F4 => Some("S"),
+            _ => None,
+        };
+        if let Some(suffix) = f1_4 {
+            return format!("\x1b[1;{}{}", modp, suffix).into_bytes();
+        }
+
+        // F5-F12, PageUp/Down, Insert, Delete with modifiers: ESC[{code};{mod}~
+        let tilde_code = match key {
+            Key::F5 => Some("15"),
+            Key::F6 => Some("17"),
+            Key::F7 => Some("18"),
+            Key::F8 => Some("19"),
+            Key::F9 => Some("20"),
+            Key::F10 => Some("21"),
+            Key::F11 => Some("23"),
+            Key::F12 => Some("24"),
+            Key::PageUp => Some("5"),
+            Key::PageDown => Some("6"),
+            Key::Insert => Some("2"),
+            Key::Delete => Some("3"),
+            _ => None,
+        };
+        if let Some(code) = tilde_code {
+            return format!("\x1b[{};{}~", code, modp).into_bytes();
+        }
+    }
+
+    // Alt modifier for character keys: prepend ESC byte.
+    if alt
+        && let Key::Character(s) = key
+    {
+        let mut result = vec![0x1b];
+        result.extend_from_slice(s.as_str().as_bytes());
+        return result;
     }
 
     match key {
@@ -124,5 +215,246 @@ fn key_to_bytes(key: &Key, mode: TermMode, ctrl: bool) -> Vec<u8> {
         Key::F12 => b"\x1b[24~".to_vec(),
 
         _ => Vec::new(),
+    }
+}
+
+/// Wrap text with bracketed paste sequences when BRACKETED_PASTE mode is active.
+pub fn wrap_bracketed_paste(text: &[u8], mode: TermMode) -> Vec<u8> {
+    if mode.contains(TermMode::BRACKETED_PASTE) {
+        let mut result = Vec::with_capacity(text.len() + 12);
+        result.extend_from_slice(b"\x1b[200~");
+        result.extend_from_slice(text);
+        result.extend_from_slice(b"\x1b[201~");
+        result
+    } else {
+        text.to_vec()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn no_mode() -> TermMode {
+        TermMode::empty()
+    }
+
+    fn app_cursor_mode() -> TermMode {
+        TermMode::APP_CURSOR
+    }
+
+    // --- Ctrl modifier ---
+
+    #[test]
+    fn ctrl_c_sends_etx() {
+        let result = key_to_bytes(&Key::Character("c".into()), no_mode(), true, false, false);
+        assert_eq!(result, vec![0x03]);
+    }
+
+    #[test]
+    fn ctrl_d_sends_eot() {
+        let result = key_to_bytes(&Key::Character("d".into()), no_mode(), true, false, false);
+        assert_eq!(result, vec![0x04]);
+    }
+
+    #[test]
+    fn ctrl_a_sends_soh() {
+        let result = key_to_bytes(&Key::Character("a".into()), no_mode(), true, false, false);
+        assert_eq!(result, vec![0x01]);
+    }
+
+    #[test]
+    fn ctrl_z_sends_sub() {
+        let result = key_to_bytes(&Key::Character("z".into()), no_mode(), true, false, false);
+        assert_eq!(result, vec![0x1a]);
+    }
+
+    // --- Alt modifier ---
+
+    #[test]
+    fn alt_a_prepends_esc() {
+        let result = key_to_bytes(&Key::Character("a".into()), no_mode(), false, true, false);
+        assert_eq!(result, vec![0x1b, b'a']);
+    }
+
+    #[test]
+    fn alt_b_prepends_esc() {
+        let result = key_to_bytes(&Key::Character("b".into()), no_mode(), false, true, false);
+        assert_eq!(result, vec![0x1b, b'b']);
+    }
+
+    #[test]
+    fn alt_f_prepends_esc() {
+        let result = key_to_bytes(&Key::Character("f".into()), no_mode(), false, true, false);
+        assert_eq!(result, vec![0x1b, b'f']);
+    }
+
+    // --- Ctrl+Alt combined ---
+
+    #[test]
+    fn ctrl_alt_a() {
+        let result = key_to_bytes(&Key::Character("a".into()), no_mode(), true, true, false);
+        assert_eq!(result, vec![0x1b, 0x01]); // ESC + Ctrl-A
+    }
+
+    // --- Shift+Tab ---
+
+    #[test]
+    fn shift_tab_sends_backtab() {
+        let result = key_to_bytes(&Key::Tab, no_mode(), false, false, true);
+        assert_eq!(result, b"\x1b[Z".to_vec());
+    }
+
+    // --- Arrow keys with modifiers ---
+
+    #[test]
+    fn shift_up_arrow() {
+        let result = key_to_bytes(&Key::ArrowUp, no_mode(), false, false, true);
+        assert_eq!(result, b"\x1b[1;2A".to_vec());
+    }
+
+    #[test]
+    fn alt_up_arrow() {
+        let result = key_to_bytes(&Key::ArrowUp, no_mode(), false, true, false);
+        assert_eq!(result, b"\x1b[1;3A".to_vec());
+    }
+
+    #[test]
+    fn ctrl_up_arrow() {
+        let result = key_to_bytes(&Key::ArrowUp, no_mode(), true, false, false);
+        assert_eq!(result, b"\x1b[1;5A".to_vec());
+    }
+
+    #[test]
+    fn ctrl_shift_up_arrow() {
+        let result = key_to_bytes(&Key::ArrowUp, no_mode(), true, false, true);
+        assert_eq!(result, b"\x1b[1;6A".to_vec());
+    }
+
+    #[test]
+    fn ctrl_alt_shift_up_arrow() {
+        let result = key_to_bytes(&Key::ArrowUp, no_mode(), true, true, true);
+        assert_eq!(result, b"\x1b[1;8A".to_vec());
+    }
+
+    #[test]
+    fn shift_right_arrow() {
+        let result = key_to_bytes(&Key::ArrowRight, no_mode(), false, false, true);
+        assert_eq!(result, b"\x1b[1;2C".to_vec());
+    }
+
+    #[test]
+    fn ctrl_left_arrow() {
+        let result = key_to_bytes(&Key::ArrowLeft, no_mode(), true, false, false);
+        assert_eq!(result, b"\x1b[1;5D".to_vec());
+    }
+
+    // --- Home/End with modifiers ---
+
+    #[test]
+    fn shift_home() {
+        let result = key_to_bytes(&Key::Home, no_mode(), false, false, true);
+        assert_eq!(result, b"\x1b[1;2H".to_vec());
+    }
+
+    #[test]
+    fn ctrl_end() {
+        let result = key_to_bytes(&Key::End, no_mode(), true, false, false);
+        assert_eq!(result, b"\x1b[1;5F".to_vec());
+    }
+
+    // --- F-keys with modifiers ---
+
+    #[test]
+    fn shift_f5() {
+        let result = key_to_bytes(&Key::F5, no_mode(), false, false, true);
+        assert_eq!(result, b"\x1b[15;2~".to_vec());
+    }
+
+    #[test]
+    fn ctrl_f1() {
+        let result = key_to_bytes(&Key::F1, no_mode(), true, false, false);
+        assert_eq!(result, b"\x1b[1;5P".to_vec());
+    }
+
+    // --- Plain keys (no modifiers) ---
+
+    #[test]
+    fn plain_arrow_up() {
+        let result = key_to_bytes(&Key::ArrowUp, no_mode(), false, false, false);
+        assert_eq!(result, b"\x1b[A".to_vec());
+    }
+
+    #[test]
+    fn arrow_up_app_cursor() {
+        let result = key_to_bytes(&Key::ArrowUp, app_cursor_mode(), false, false, false);
+        assert_eq!(result, b"\x1bOA".to_vec());
+    }
+
+    #[test]
+    fn plain_tab() {
+        let result = key_to_bytes(&Key::Tab, no_mode(), false, false, false);
+        assert_eq!(result, b"\t".to_vec());
+    }
+
+    #[test]
+    fn plain_enter() {
+        let result = key_to_bytes(&Key::Enter, no_mode(), false, false, false);
+        assert_eq!(result, b"\r".to_vec());
+    }
+
+    #[test]
+    fn plain_character() {
+        let result = key_to_bytes(&Key::Character("x".into()), no_mode(), false, false, false);
+        assert_eq!(result, b"x".to_vec());
+    }
+
+    // --- Delete/Insert/PageUp/PageDown with modifiers ---
+
+    #[test]
+    fn shift_delete() {
+        let result = key_to_bytes(&Key::Delete, no_mode(), false, false, true);
+        assert_eq!(result, b"\x1b[3;2~".to_vec());
+    }
+
+    #[test]
+    fn ctrl_page_up() {
+        let result = key_to_bytes(&Key::PageUp, no_mode(), true, false, false);
+        assert_eq!(result, b"\x1b[5;5~".to_vec());
+    }
+
+    // --- Bracketed paste ---
+
+    #[test]
+    fn bracketed_paste_wraps_text() {
+        let mode = TermMode::BRACKETED_PASTE;
+        let text = b"hello world";
+        let result = wrap_bracketed_paste(text, mode);
+        assert_eq!(result, b"\x1b[200~hello world\x1b[201~".to_vec());
+    }
+
+    #[test]
+    fn no_bracketed_paste_passes_through() {
+        let mode = TermMode::empty();
+        let text = b"hello world";
+        let result = wrap_bracketed_paste(text, mode);
+        assert_eq!(result, b"hello world".to_vec());
+    }
+
+    #[test]
+    fn bracketed_paste_empty_text() {
+        let mode = TermMode::BRACKETED_PASTE;
+        let text = b"";
+        let result = wrap_bracketed_paste(text, mode);
+        assert_eq!(result, b"\x1b[200~\x1b[201~".to_vec());
+    }
+
+    #[test]
+    fn bracketed_paste_multiline() {
+        let mode = TermMode::BRACKETED_PASTE;
+        let text = b"line1\nline2\nline3";
+        let result = wrap_bracketed_paste(text, mode);
+        let expected = b"\x1b[200~line1\nline2\nline3\x1b[201~";
+        assert_eq!(result, expected.to_vec());
     }
 }

@@ -9,9 +9,9 @@ epics:
       locked: false
       name: Full Key Translation
       path: 01-full-key-translation
-      status: pending
+      status: done
 estimate_hours: 16
 id: P2.M1
 locked: false
 name: Input Completeness
-status: pending
+status: done

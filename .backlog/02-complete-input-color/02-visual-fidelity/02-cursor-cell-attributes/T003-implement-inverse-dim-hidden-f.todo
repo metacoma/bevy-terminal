@@ -1,13 +1,13 @@
 ---
+completed_at: null
 complexity: medium
 depends_on: []
 estimate_hours: 2
 id: P2.M2.E2.T003
 priority: high
-status: pending
-tags:
-    - idea
-    - planning
+started_at: null
+status: done
+tags: []
 title: Implement INVERSE, DIM, HIDDEN flags in shader
 ---
 Update terminal.wgsl: before glyph compositing, check flags. INVERSE (0x0020): swap fg and bg colors. DIM (0x0010): multiply fg by 0.66. HIDDEN (0x0040): skip glyph sampling, render only bg. Wire cell.flags from alacritty_terminal::term::cell::Flags into PackedCell.flags. Acceptance: ls --color shows correct inverse video for selected items. dim text is visibly lighter.

@@ -46,6 +46,10 @@ pub struct TerminalExited {
     pub status: Option<i32>,
 }
 
+/// Theme data component attached to each terminal entity.
+#[derive(Component, Debug, Clone)]
+pub struct TerminalThemeData(pub crate::config::TerminalTheme);
+
 /// CPU-side extracted cell data, ready for GPU packing.
 /// Stored as a component to decouple extraction from rendering.
 #[derive(Component, Debug, Default)]

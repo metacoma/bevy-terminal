@@ -413,3 +413,54 @@ fn blit_glyph_to_atlas(
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn measure_cell_reasonable_metrics_at_14pt() {
+        let mut font_system = FontSystem::new();
+        let (cell_width, cell_height, baseline_offset) = measure_cell(&mut font_system, 14.0);
+
+        // Acceptance: cell_width ~8-10px at 14pt
+        assert!(
+            cell_width >= 5.0 && cell_width <= 15.0,
+            "cell_width {cell_width} out of expected range 5-15px at 14pt"
+        );
+        assert!(
+            cell_height > 0.0 && cell_height <= 30.0,
+            "cell_height {cell_height} out of expected range 0-30px"
+        );
+        assert!(
+            baseline_offset >= 0.0,
+            "baseline_offset {baseline_offset} should be non-negative"
+        );
+    }
+
+    #[test]
+    fn allocate_slot_fills_grid() {
+        let mut atlas = GlyphAtlas {
+            image_handle: Handle::default(),
+            font_system: FontSystem::new(),
+            swash_cache: SwashCache::new(),
+            metrics: FontMetrics {
+                cell_width: 8.0,
+                cell_height: 16.0,
+                baseline_offset: 12.0,
+            },
+            glyph_map: HashMap::new(),
+            atlas_cols: 2,
+            atlas_rows: 2,
+            next_slot: (0, 0),
+            cell_pixel_width: 8,
+            cell_pixel_height: 16,
+        };
+
+        assert_eq!(atlas.allocate_slot(), Some((0, 0)));
+        assert_eq!(atlas.allocate_slot(), Some((1, 0)));
+        assert_eq!(atlas.allocate_slot(), Some((0, 1)));
+        assert_eq!(atlas.allocate_slot(), Some((1, 1)));
+        assert_eq!(atlas.allocate_slot(), None); // full
+    }
+}

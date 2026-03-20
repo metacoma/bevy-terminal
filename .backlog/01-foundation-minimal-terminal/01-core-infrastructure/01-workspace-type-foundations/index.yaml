@@ -30,7 +30,7 @@ tasks:
       file: T003-define-core-ecs-components-and.todo
       id: T003
       priority: high
-      status: in_progress
+      status: done
       tags: []
       title: Define core ECS components and events
     - complexity: low

@@ -1,13 +1,16 @@
 ---
+claimed_at: "2026-03-20T06:50:39Z"
+claimed_by: cli-user
+completed_at: "2026-03-20T06:54:22Z"
 complexity: medium
 depends_on: []
+duration_minutes: 3.7177808692166665
 estimate_hours: 3
 id: P6.M3.E1.T001
 priority: medium
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-20T06:50:39Z"
+status: done
+tags: []
 title: Implement F1 mode toggle between 2D and 3D
 ---
 Demo app state machine: enum DemoMode { Mode2D, Mode3D }. F1 toggles between modes. On switch: despawn mode-specific cameras/UI, spawn new mode's setup. Terminal backend state persists (TerminalInstances resource unchanged). Only rendering components change (Mesh2d -> Mesh3d, Material2d -> Material3d, camera type). Smooth transition optional. Acceptance: F1 switches views, terminals keep running across switches.

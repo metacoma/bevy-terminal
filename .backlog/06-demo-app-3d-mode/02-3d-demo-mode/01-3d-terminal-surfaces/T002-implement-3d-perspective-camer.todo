@@ -1,13 +1,16 @@
 ---
+claimed_at: "2026-03-20T06:40:57Z"
+claimed_by: cli-user
+completed_at: "2026-03-20T06:42:14Z"
 complexity: medium
 depends_on: []
+duration_minutes: 1.2993378747333333
 estimate_hours: 3
 id: P6.M2.E1.T002
 priority: medium
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-20T06:40:57Z"
+status: done
+tags: []
 title: Implement 3D perspective camera with orbit controls
 ---
 In demo mode_3d.rs: Camera3d with perspective projection. Orbit controls: right-click drag to rotate around target, scroll to zoom, middle-click to pan. Use smooth interpolation. Initial position looking at origin. Lighting: ambient + directional to ensure terminals are readable. Acceptance: can orbit, zoom, and pan around 3D scene.

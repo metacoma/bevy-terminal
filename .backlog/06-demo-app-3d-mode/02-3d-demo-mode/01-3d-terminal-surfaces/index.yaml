@@ -4,7 +4,7 @@ estimate_hours: 16
 id: P6.M2.E1
 locked: false
 name: 3D Terminal Surfaces
-status: pending
+status: done
 tasks:
     - complexity: high
       depends_on: []
@@ -12,7 +12,8 @@ tasks:
       file: T001-implement-terminalmaterial3d.todo
       id: T001
       priority: medium
-      status: pending
+      status: done
+      tags: []
       title: Implement TerminalMaterial3d
     - complexity: medium
       depends_on: []
@@ -20,7 +21,8 @@ tasks:
       file: T002-implement-3d-perspective-camer.todo
       id: T002
       priority: medium
-      status: pending
+      status: done
+      tags: []
       title: Implement 3D perspective camera with orbit controls
     - complexity: medium
       depends_on: []
@@ -28,5 +30,6 @@ tasks:
       file: T003-arrange-terminal-planes-in-3d.todo
       id: T003
       priority: medium
-      status: pending
+      status: done
+      tags: []
       title: Arrange terminal planes in 3D space

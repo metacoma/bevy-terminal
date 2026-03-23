@@ -9,9 +9,9 @@ epics:
       locked: false
       name: Demo Interface & Polish
       path: 01-demo-interface-polish
-      status: pending
+      status: done
 estimate_hours: 12
 id: P6.M3
 locked: false
 name: Demo UI & Polish
-status: pending
+status: done

@@ -1,3 +1,4 @@
+use bevy::pbr::MaterialPlugin;
 use bevy::prelude::*;
 use bevy::sprite_render::Material2dPlugin;
 
@@ -5,6 +6,7 @@ use crate::config::DefaultTerminalConfig;
 use crate::events::{SpawnTerminal, TerminalEvent, TerminalInput};
 use crate::pty::TerminalInstances;
 use crate::render::material::TerminalMaterial;
+use crate::render::material3d::TerminalMaterial3d;
 
 /// System sets for ordering terminal systems.
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
@@ -75,16 +77,22 @@ struct TerminalRenderPlugin;
 
 impl Plugin for TerminalRenderPlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins(Material2dPlugin::<TerminalMaterial>::default())
+        app.add_plugins((
+                Material2dPlugin::<TerminalMaterial>::default(),
+                MaterialPlugin::<TerminalMaterial3d>::default(),
+            ))
             .configure_sets(PostUpdate, TerminalSet::Render.before(TerminalSet::Cleanup))
             .add_systems(Startup, crate::render::systems::setup_glyph_atlas)
             .add_systems(
                 PostUpdate,
                 (
                     crate::render::systems::setup_terminal_mesh,
+                    crate::render::systems::setup_terminal_mesh_3d,
                     crate::render::systems::spawn_terminal_borders,
                     crate::render::systems::sync_terminal_to_gpu,
+                    crate::render::systems::sync_terminal_to_gpu_3d,
                     crate::render::systems::update_terminal_time,
+                    crate::render::systems::update_terminal_time_3d,
                     crate::render::systems::update_focus_indicator_system,
                 )
                     .chain()

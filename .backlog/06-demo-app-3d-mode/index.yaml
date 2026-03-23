@@ -2,7 +2,7 @@ complexity: medium
 depends_on: []
 estimate_hours: 40
 id: P6
-locked: false
+locked: true
 milestones:
     - complexity: medium
       depends_on: []
@@ -12,7 +12,7 @@ milestones:
       locked: false
       name: 2D Demo Mode
       path: 01-2d-demo-mode
-      status: pending
+      status: done
     - complexity: high
       depends_on: []
       description: TerminalMaterial3d, perspective camera with orbit controls, terminal planes in 3D space.
@@ -21,7 +21,7 @@ milestones:
       locked: false
       name: 3D Demo Mode
       path: 02-3d-demo-mode
-      status: pending
+      status: done
     - complexity: medium
       depends_on: []
       description: Mode toggle, terminal spawn UI, close buttons, default theme, smooth animations.
@@ -30,7 +30,7 @@ milestones:
       locked: false
       name: Demo UI & Polish
       path: 03-demo-ui-polish
-      status: pending
+      status: done
 name: Demo App & 3D Mode
-status: pending
+status: done
 weeks: 2

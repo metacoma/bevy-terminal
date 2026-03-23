@@ -1,13 +1,16 @@
 ---
+claimed_at: "2026-03-20T06:31:39Z"
+claimed_by: cli-user
+completed_at: "2026-03-20T06:32:54Z"
 complexity: low
 depends_on: []
+duration_minutes: 1.2503122124166666
 estimate_hours: 1
 id: P6.M1.E1.T003
 priority: medium
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-20T06:31:39Z"
+status: done
+tags: []
 title: Add Ctrl+N terminal spawn in 2D mode
 ---
 Detect Ctrl+N in demo app. Spawn new terminal at camera center or slightly offset from last spawn. Default size 80x24. Auto-focus the new terminal. Acceptance: Ctrl+N creates a new working terminal.

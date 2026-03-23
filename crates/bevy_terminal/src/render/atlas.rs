@@ -50,9 +50,25 @@ pub struct GlyphAtlas {
 
 impl GlyphAtlas {
     /// Create a new glyph atlas, pre-rendering common terminal characters.
+    /// Attempts to load bundled JetBrains Mono fonts from the assets directory.
     pub fn new(images: &mut Assets<Image>, font_size: f32) -> Self {
         let mut font_system = FontSystem::new();
         let swash_cache = SwashCache::new();
+
+        // Try to load bundled JetBrains Mono font variants.
+        let font_dir = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets/fonts"));
+        for filename in &[
+            "JetBrainsMono-Regular.ttf",
+            "JetBrainsMono-Bold.ttf",
+            "JetBrainsMono-Italic.ttf",
+            "JetBrainsMono-BoldItalic.ttf",
+        ] {
+            let path = font_dir.join(filename);
+            if let Ok(data) = std::fs::read(&path) {
+                font_system.db_mut().load_font_data(data);
+                log::info!("Loaded bundled font: {}", filename);
+            }
+        }
 
         // Measure cell dimensions using a reference character
         let (cell_width, cell_height, baseline_offset) = measure_cell(&mut font_system, font_size);
@@ -264,7 +280,7 @@ impl GlyphAtlas {
         let metrics = Metrics::new(font_size, line_height);
         let mut buffer = Buffer::new(&mut self.font_system, metrics);
 
-        let mut attrs = Attrs::new().family(Family::Monospace);
+        let mut attrs = Attrs::new().family(Family::Name("JetBrains Mono"));
         if key.bold {
             attrs = attrs.weight(Weight::BOLD);
         }
@@ -380,7 +396,7 @@ fn measure_cell(font_system: &mut FontSystem, font_size: f32) -> (f32, f32, f32)
     let metrics = Metrics::new(font_size, line_height);
     let mut buffer = Buffer::new(font_system, metrics);
 
-    let attrs = Attrs::new().family(Family::Monospace);
+    let attrs = Attrs::new().family(Family::Name("JetBrains Mono"));
     buffer.set_text(font_system, "M", &attrs, Shaping::Advanced, None);
     buffer.set_size(font_system, Some(200.0), Some(200.0));
     buffer.shape_until_scroll(font_system, true);

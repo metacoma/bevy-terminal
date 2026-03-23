@@ -1,13 +1,16 @@
 ---
+claimed_at: "2026-03-20T06:54:27Z"
+claimed_by: cli-user
+completed_at: "2026-03-20T07:01:01Z"
 complexity: low
 depends_on: []
+duration_minutes: 6.5787849997666665
 estimate_hours: 2
 id: P6.M3.E1.T002
 priority: low
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-20T06:54:27Z"
+status: done
+tags: []
 title: Implement terminal close button
 ---
 Each terminal has a small close button (X) in the corner. Click sends Msg::Shutdown to the terminal's PTY, then cleans up. Could be a Bevy UI overlay or part of the terminal border. Acceptance: clicking X closes the terminal and its shell.

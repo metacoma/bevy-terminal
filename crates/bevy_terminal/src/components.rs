@@ -46,6 +46,11 @@ pub struct TerminalExited {
     pub status: Option<i32>,
 }
 
+/// Marker: this terminal uses 3D rendering (Mesh3d + TerminalMaterial3d)
+/// instead of the default 2D pipeline.
+#[derive(Component, Debug, Default)]
+pub struct Terminal3d;
+
 /// Links a border entity to its terminal entity.
 #[derive(Component, Debug)]
 pub struct TerminalBorder(pub Entity);

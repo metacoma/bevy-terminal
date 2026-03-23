@@ -9,9 +9,9 @@ epics:
       locked: false
       name: 2D Pan-and-Zoom Canvas
       path: 01-2d-pan-and-zoom-canvas
-      status: pending
+      status: done
 estimate_hours: 12
 id: P6.M1
 locked: false
 name: 2D Demo Mode
-status: pending
+status: done

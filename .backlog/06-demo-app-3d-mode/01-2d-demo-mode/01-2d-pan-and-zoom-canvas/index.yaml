@@ -4,7 +4,7 @@ estimate_hours: 12
 id: P6.M1.E1
 locked: false
 name: 2D Pan-and-Zoom Canvas
-status: pending
+status: done
 tasks:
     - complexity: medium
       depends_on: []
@@ -12,7 +12,8 @@ tasks:
       file: T001-implement-2d-orthographic-came.todo
       id: T001
       priority: medium
-      status: pending
+      status: done
+      tags: []
       title: Implement 2D orthographic camera with pan and zoom
     - complexity: medium
       depends_on: []
@@ -20,7 +21,8 @@ tasks:
       file: T002-implement-terminal-positioning.todo
       id: T002
       priority: medium
-      status: pending
+      status: done
+      tags: []
       title: Implement terminal positioning in 2D space
     - complexity: low
       depends_on: []
@@ -28,5 +30,6 @@ tasks:
       file: T003-add-ctrl-n-terminal-spawn-in-2.todo
       id: T003
       priority: medium
-      status: pending
+      status: done
+      tags: []
       title: Add Ctrl+N terminal spawn in 2D mode

@@ -54,11 +54,11 @@ phases:
       description: Polished demo with 2D pan-and-zoom and 3D terminal surface modes, mode toggle, terminal spawn UI.
       estimate_hours: 40
       id: P6
-      locked: false
+      locked: true
       name: Demo App & 3D Mode
       path: 06-demo-app-3d-mode
       priority: medium
-      status: pending
+      status: done
       weeks: 2
     - depends_on: []
       description: 'Production-quality library: API docs, error handling audit, logging, performance profiling, tests, feature flags, crates.io release.'

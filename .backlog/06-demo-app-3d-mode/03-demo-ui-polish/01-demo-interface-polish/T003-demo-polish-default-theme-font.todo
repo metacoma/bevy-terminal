@@ -1,13 +1,16 @@
 ---
+claimed_at: "2026-03-20T07:01:08Z"
+claimed_by: cli-user
+completed_at: "2026-03-20T07:04:00Z"
 complexity: medium
 depends_on: []
+duration_minutes: 2.8675590554833335
 estimate_hours: 3
 id: P6.M3.E1.T003
 priority: low
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-20T07:01:08Z"
+status: done
+tags: []
 title: 'Demo polish: default theme, font, animations'
 ---
 Choose and bundle a nice monospace font (JetBrains Mono, Fira Code, or similar with permissive license). Default dark theme matching popular terminal aesthetics. Smooth camera transitions on mode switch. Window title reflects current mode. Status bar or overlay showing terminal count and focused terminal. Acceptance: demo looks polished and professional.

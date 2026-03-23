@@ -39,7 +39,10 @@ impl Plugin for BevyTerminalPlugin {
 }
 
 /// Core plugin: PTY management, event bridge, lifecycle.
-struct TerminalCorePlugin;
+///
+/// Registers resources, messages, and systems for spawning and managing
+/// terminal backends without any rendering. Useful in headless tests.
+pub struct TerminalCorePlugin;
 
 impl Plugin for TerminalCorePlugin {
     fn build(&self, app: &mut App) {

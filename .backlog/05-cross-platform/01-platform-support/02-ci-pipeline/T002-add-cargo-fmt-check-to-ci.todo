@@ -1,13 +1,16 @@
 ---
+claimed_at: "2026-03-23T19:42:29Z"
+claimed_by: cli-user
+completed_at: "2026-03-23T19:42:29Z"
 complexity: low
 depends_on: []
+duration_minutes: 0.012365605
 estimate_hours: 1
 id: P5.M1.E2.T002
 priority: low
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-23T19:42:29Z"
+status: done
+tags: []
 title: Add cargo fmt check to CI
 ---
 Add cargo fmt --check step to CI workflow. Ensure .rustfmt.toml exists with project formatting preferences (if any). Acceptance: CI fails on improperly formatted code.

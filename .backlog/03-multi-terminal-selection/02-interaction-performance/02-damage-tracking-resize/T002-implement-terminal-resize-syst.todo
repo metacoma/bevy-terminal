@@ -1,13 +1,16 @@
 ---
+claimed_at: "2026-03-23T19:42:28Z"
+claimed_by: cli-user
+completed_at: "2026-03-23T19:42:28Z"
 complexity: medium
 depends_on: []
+duration_minutes: 0.015447829233333333
 estimate_hours: 3
 id: P3.M2.E2.T002
 priority: high
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-23T19:42:28Z"
+status: done
+tags: []
 title: Implement terminal resize system
 ---
 Create resize.rs. terminal_resize_system in PostUpdate: detect when terminal viewport/window size changes (Changed<TerminalDimensions> or window resize event). Calculate new rows/cols from pixel dimensions and font metrics (cell_width, cell_height). If dimensions changed: update TerminalDimensions, lock Term and call term.resize(new_size), send Msg::Resize(WindowSize) via notifier. Recreate ShaderStorageBuffer with new size. Update TerminalRenderParams.grid_size. Acceptance: resizing Bevy window updates terminal dimensions, vim/htop redraws correctly after resize.

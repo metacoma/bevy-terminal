@@ -1,13 +1,16 @@
 ---
+claimed_at: "2026-03-23T19:42:28Z"
+claimed_by: cli-user
+completed_at: "2026-03-23T19:42:28Z"
 complexity: medium
 depends_on: []
+duration_minutes: 0.01097279265
 estimate_hours: 2
 id: P3.M2.E1.T002
 priority: high
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-23T19:42:28Z"
+status: done
+tags: []
 title: Implement selection highlighting in shader
 ---
 During cell packing: check if cell Point is within current SelectionRange, set FLAG_SELECTED (0x0200) in PackedCell.flags. In terminal.wgsl: when FLAG_SELECTED set, color = mix(color, selection_color, 0.3). selection_color from TerminalRenderParams. Acceptance: selected text has visible highlight overlay.

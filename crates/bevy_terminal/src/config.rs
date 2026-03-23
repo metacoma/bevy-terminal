@@ -14,6 +14,7 @@ use std::path::PathBuf;
 /// The `env` map is passed to the child process. PATH separator differences
 /// (`:` on Unix, `;` on Windows) are handled by the OS, not by this config.
 #[derive(Debug, Clone)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct TerminalConfig {
     pub shell: Option<String>,
     pub working_directory: Option<PathBuf>,
@@ -46,6 +47,7 @@ pub struct DefaultTerminalConfig(pub TerminalConfig);
 
 /// Terminal color theme.
 #[derive(Debug, Clone)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct TerminalTheme {
     /// The 16 ANSI colors: 0-7 normal, 8-15 bright
     pub ansi_colors: [[u8; 3]; 16],

@@ -4,6 +4,11 @@ use bevy::render::storage::ShaderStorageBuffer;
 use bevy::shader::ShaderRef;
 use bevy::sprite_render::Material2d;
 
+/// 2D terminal material implementing [`Material2d`].
+///
+/// Binds a [`ShaderStorageBuffer`] of
+/// packed cell data, a glyph atlas texture, and uniform render parameters to the
+/// `terminal.wgsl` fragment shader for single-draw-call terminal rendering.
 #[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
 pub struct TerminalMaterial {
     #[storage(0, read_only)]
@@ -17,6 +22,7 @@ pub struct TerminalMaterial {
     pub params: TerminalRenderParams,
 }
 
+/// Uniform parameters sent to the terminal fragment shader each frame.
 #[derive(Clone, Copy, Debug, Default, ShaderType)]
 pub struct TerminalRenderParams {
     /// Grid dimensions: (cols, rows)

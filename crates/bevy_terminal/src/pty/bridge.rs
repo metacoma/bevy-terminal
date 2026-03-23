@@ -11,6 +11,9 @@ use crate::render::cell_buffer::PackedCell;
 
 use super::TerminalInstances;
 
+/// System that polls all backend event channels and converts
+/// [`alacritty_terminal::event::Event`] values into [`TerminalEvent`] messages.
+/// Also inserts [`TerminalDirty`] on wakeup and [`TerminalExited`] on child exit.
 pub fn drain_terminal_events_system(
     query: Query<(Entity, &TerminalBackendId), Without<TerminalExited>>,
     instances: Res<TerminalInstances>,
@@ -22,72 +25,92 @@ pub fn drain_terminal_events_system(
         query.iter().map(|(e, bid)| (bid.0, e)).collect();
 
     for (&backend_id, backend) in instances.iter() {
-        while let Ok(event) = backend.event_rx.try_recv() {
-            match event {
-                alacritty_terminal::event::Event::Title(title) => {
-                    event_writer.write(TerminalEvent::TitleChanged { backend_id, title });
-                }
-                alacritty_terminal::event::Event::Bell => {
-                    event_writer.write(TerminalEvent::Bell { backend_id });
-                }
-                alacritty_terminal::event::Event::ChildExit(code) => {
-                    event_writer.write(TerminalEvent::ChildExited {
-                        backend_id,
-                        status: Some(code),
-                    });
-                    if let Some(&entity) = id_to_entity.get(&backend_id) {
-                        commands
-                            .entity(entity)
-                            .insert(TerminalExited { status: Some(code) });
+        loop {
+            match backend.event_rx.try_recv() {
+                Ok(event) => match event {
+                    alacritty_terminal::event::Event::Title(title) => {
+                        event_writer.write(TerminalEvent::TitleChanged { backend_id, title });
                     }
-                }
-                alacritty_terminal::event::Event::Exit => {
-                    event_writer.write(TerminalEvent::ChildExited {
-                        backend_id,
-                        status: None,
-                    });
-                    if let Some(&entity) = id_to_entity.get(&backend_id) {
-                        commands
-                            .entity(entity)
-                            .insert(TerminalExited { status: None });
+                    alacritty_terminal::event::Event::Bell => {
+                        event_writer.write(TerminalEvent::Bell { backend_id });
                     }
-                }
-                alacritty_terminal::event::Event::Wakeup => {
-                    event_writer.write(TerminalEvent::Wakeup { backend_id });
-                    if let Some(&entity) = id_to_entity.get(&backend_id) {
-                        commands.entity(entity).insert(TerminalDirty);
+                    alacritty_terminal::event::Event::ChildExit(code) => {
+                        event_writer.write(TerminalEvent::ChildExited {
+                            backend_id,
+                            status: Some(code),
+                        });
+                        if let Some(&entity) = id_to_entity.get(&backend_id) {
+                            commands
+                                .entity(entity)
+                                .insert(TerminalExited { status: Some(code) });
+                        }
                     }
+                    alacritty_terminal::event::Event::Exit => {
+                        event_writer.write(TerminalEvent::ChildExited {
+                            backend_id,
+                            status: None,
+                        });
+                        if let Some(&entity) = id_to_entity.get(&backend_id) {
+                            commands
+                                .entity(entity)
+                                .insert(TerminalExited { status: None });
+                        }
+                    }
+                    alacritty_terminal::event::Event::Wakeup => {
+                        event_writer.write(TerminalEvent::Wakeup { backend_id });
+                        if let Some(&entity) = id_to_entity.get(&backend_id) {
+                            commands.entity(entity).insert(TerminalDirty);
+                        }
+                    }
+                    alacritty_terminal::event::Event::ClipboardStore(_ty, text) => {
+                        event_writer.write(TerminalEvent::ClipboardStore { backend_id, text });
+                    }
+                    alacritty_terminal::event::Event::ClipboardLoad(_ty, _) => {
+                        event_writer.write(TerminalEvent::ClipboardLoad { backend_id });
+                    }
+                    // PtyWrite: terminal wants to send data back to the PTY
+                    // (e.g., device status responses like cursor position reports).
+                    alacritty_terminal::event::Event::PtyWrite(data) => {
+                        if let Err(e) = backend.sender.send(alacritty_terminal::event_loop::Msg::Input(data.into_bytes().into())) {
+                            log::debug!("Failed to send PtyWrite response: {e}");
+                        }
+                    }
+                    // Events we don't forward to Bevy.
+                    alacritty_terminal::event::Event::MouseCursorDirty
+                    | alacritty_terminal::event::Event::ResetTitle
+                    | alacritty_terminal::event::Event::ColorRequest(_, _)
+                    | alacritty_terminal::event::Event::TextAreaSizeRequest(_)
+                    | alacritty_terminal::event::Event::CursorBlinkingChange => {}
+                },
+                Err(crossbeam_channel::TryRecvError::Empty) => break,
+                Err(crossbeam_channel::TryRecvError::Disconnected) => {
+                    if backend.alive {
+                        log::warn!("Terminal backend {} event channel disconnected", backend_id);
+                        if let Some(&entity) = id_to_entity.get(&backend_id) {
+                            commands.entity(entity).insert(TerminalExited { status: None });
+                        }
+                    }
+                    break;
                 }
-                alacritty_terminal::event::Event::ClipboardStore(_ty, text) => {
-                    event_writer.write(TerminalEvent::ClipboardStore { backend_id, text });
-                }
-                alacritty_terminal::event::Event::ClipboardLoad(_ty, _) => {
-                    event_writer.write(TerminalEvent::ClipboardLoad { backend_id });
-                }
-                // PtyWrite: terminal wants to send data back to the PTY
-                // (e.g., device status responses like cursor position reports).
-                alacritty_terminal::event::Event::PtyWrite(data) => {
-                    let _ = backend.sender.send(alacritty_terminal::event_loop::Msg::Input(data.into_bytes().into()));
-                }
-                // Events we don't forward to Bevy.
-                alacritty_terminal::event::Event::MouseCursorDirty
-                | alacritty_terminal::event::Event::ResetTitle
-                | alacritty_terminal::event::Event::ColorRequest(_, _)
-                | alacritty_terminal::event::Event::TextAreaSizeRequest(_)
-                | alacritty_terminal::event::Event::CursorBlinkingChange => {}
             }
         }
     }
 }
 
+/// System that locks each dirty terminal once per frame, extracts cell data into
+/// [`TerminalCellData`], rasterizes any new glyphs, and removes the [`TerminalDirty`]
+/// marker. Uses `try_lock_unfair` to avoid blocking the render loop.
 #[allow(clippy::drop_non_drop)] // Intentional: drops RenderableContent to release borrow on term
 pub fn extract_terminal_state_system(
     mut query: Query<(Entity, &TerminalBackendId, &mut TerminalCellData, &TerminalThemeData), With<TerminalDirty>>,
     instances: Res<TerminalInstances>,
-    mut atlas: ResMut<GlyphAtlas>,
-    mut images: ResMut<Assets<Image>>,
+    atlas: Option<ResMut<GlyphAtlas>>,
+    images: Option<ResMut<Assets<Image>>>,
     mut commands: Commands,
 ) {
+    let (Some(mut atlas), Some(mut images)) = (atlas, images) else {
+        return;
+    };
     let font_size = atlas.font_size;
 
     for (entity, backend_id, mut cell_data, theme) in query.iter_mut() {
@@ -97,6 +120,7 @@ pub fn extract_terminal_state_system(
 
         // Try to lock without blocking; skip this frame if contended.
         let Some(mut term) = backend.term.try_lock_unfair() else {
+            log::debug!("Lock contention: skipped terminal {}", backend_id.0);
             continue;
         };
 

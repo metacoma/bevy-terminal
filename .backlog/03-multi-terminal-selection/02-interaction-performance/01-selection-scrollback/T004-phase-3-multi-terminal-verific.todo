@@ -1,13 +1,16 @@
 ---
+claimed_at: "2026-03-23T19:42:28Z"
+claimed_by: cli-user
+completed_at: "2026-03-23T19:42:28Z"
 complexity: low
 depends_on: []
+duration_minutes: 0.0133803356
 estimate_hours: 1
 id: P3.M2.E1.T004
 priority: high
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-23T19:42:28Z"
+status: done
+tags: []
 title: Phase 3 multi-terminal verification
 ---
 Manual verification: (1) 4 terminals side-by-side with independent shells, (2) click terminal to focus, keyboard goes to focused one, (3) select text with mouse drag, (4) scroll up to see history, scroll down to return, (5) Ctrl+Tab cycles focus. Acceptance: all 5 scenarios work.

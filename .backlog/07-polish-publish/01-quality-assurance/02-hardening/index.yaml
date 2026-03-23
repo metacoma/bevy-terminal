@@ -4,7 +4,7 @@ estimate_hours: 8
 id: P7.M1.E2
 locked: false
 name: Hardening
-status: pending
+status: done
 tasks:
     - complexity: medium
       depends_on: []
@@ -12,7 +12,8 @@ tasks:
       file: T001-audit-and-improve-error-handli.todo
       id: T001
       priority: medium
-      status: pending
+      status: done
+      tags: []
       title: Audit and improve error handling
     - complexity: low
       depends_on: []
@@ -20,7 +21,8 @@ tasks:
       file: T002-audit-and-standardize-logging.todo
       id: T002
       priority: medium
-      status: pending
+      status: done
+      tags: []
       title: Audit and standardize logging
     - complexity: high
       depends_on: []
@@ -28,5 +30,6 @@ tasks:
       file: T003-performance-profiling-and-opti.todo
       id: T003
       priority: medium
-      status: pending
+      status: done
+      tags: []
       title: Performance profiling and optimization

@@ -4,7 +4,7 @@ estimate_hours: 6
 id: P4.M1.E1
 locked: false
 name: Text Decorations
-status: pending
+status: done
 tasks:
     - complexity: medium
       depends_on: []
@@ -12,7 +12,8 @@ tasks:
       file: T001-implement-underline-styles-in.todo
       id: T001
       priority: medium
-      status: pending
+      status: done
+      tags: []
       title: Implement underline styles in shader
     - complexity: low
       depends_on: []
@@ -20,5 +21,6 @@ tasks:
       file: T002-implement-strikethrough-in-sha.todo
       id: T002
       priority: medium
-      status: pending
+      status: done
+      tags: []
       title: Implement strikethrough in shader

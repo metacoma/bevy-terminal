@@ -9,9 +9,9 @@ epics:
       locked: false
       name: Clipboard Integration
       path: 01-clipboard-integration
-      status: pending
+      status: done
 estimate_hours: 8
 id: P4.M2
 locked: false
 name: System Integration
-status: pending
+status: done

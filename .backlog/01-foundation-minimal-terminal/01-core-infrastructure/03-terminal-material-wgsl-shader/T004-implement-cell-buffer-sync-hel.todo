@@ -1,13 +1,16 @@
 ---
+claimed_at: "2026-03-23T19:42:27Z"
+claimed_by: cli-user
+completed_at: "2026-03-23T19:42:27Z"
 complexity: medium
 depends_on: []
+duration_minutes: 0.0093659115
 estimate_hours: 2
 id: P1.M1.E3.T004
 priority: high
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-23T19:42:27Z"
+status: done
+tags: []
 title: Implement cell buffer sync helpers
 ---
 In render/cell_buffer.rs add: fn pack_cell(char, fg_rgb, bg_rgb, flags, atlas: &GlyphAtlas) -> PackedCell. fn pack_terminal_cells(renderable_content, atlas, theme) -> Vec<PackedCell> that iterates display cells and packs each. fn create_cell_buffer(cols, rows) -> ShaderStorageBuffer with zero-initialized data. Acceptance: pack_terminal_cells produces correct buffer for a known test input.

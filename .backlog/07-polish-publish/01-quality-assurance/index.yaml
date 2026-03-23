@@ -9,7 +9,7 @@ epics:
       locked: false
       name: Documentation & Testing
       path: 01-documentation-testing
-      status: pending
+      status: done
     - complexity: medium
       depends_on: []
       description: 'Error handling audit: all error paths covered, meaningful TerminalError messages. Logging audit: consistent log levels across modules, trace_io feature flag. Performance profiling: frame time analysis, optimize hot paths (cell packing, lock contention).'
@@ -18,9 +18,9 @@ epics:
       locked: false
       name: Hardening
       path: 02-hardening
-      status: pending
+      status: done
 estimate_hours: 24
 id: P7.M1
 locked: false
 name: Quality Assurance
-status: pending
+status: done

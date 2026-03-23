@@ -1,13 +1,16 @@
 ---
+claimed_at: "2026-03-23T19:42:29Z"
+claimed_by: cli-user
+completed_at: "2026-03-23T19:42:29Z"
 complexity: medium
 depends_on: []
+duration_minutes: 0.008381922666666666
 estimate_hours: 4
 id: P5.M1.E1.T001
 priority: medium
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-23T19:42:29Z"
+status: done
+tags: []
 title: Test and fix macOS PTY integration
 ---
 Test on macOS: verify alacritty_terminal::tty::new() works with rustix-openpty. Test shell spawn, I/O, resize. Fix any macOS-specific issues (signal handling differences, default shell path /bin/zsh vs /bin/bash). Test font rendering with macOS system fonts. Acceptance: demo app runs on macOS with full functionality.

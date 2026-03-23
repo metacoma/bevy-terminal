@@ -1,13 +1,16 @@
 ---
+claimed_at: "2026-03-23T19:42:28Z"
+claimed_by: cli-user
+completed_at: "2026-03-23T19:42:28Z"
 complexity: medium
 depends_on: []
+duration_minutes: 0.012094940766666666
 estimate_hours: 3
 id: P3.M2.E1.T003
 priority: high
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-23T19:42:28Z"
+status: done
+tags: []
 title: Implement scrollback with mouse wheel
 ---
 In mouse_scroll_system: read MouseWheel events on focused terminal. If terminal NOT in alternate screen buffer and NOT in mouse reporting mode: adjust display_offset (term.scroll_display()). PgUp/PgDn: scroll by rows count. Update TerminalRenderParams or extraction to account for display_offset when reading renderable_content(). Acceptance: can scroll up to see command history, scroll down to return to bottom.

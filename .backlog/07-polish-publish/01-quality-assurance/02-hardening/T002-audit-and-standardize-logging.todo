@@ -1,13 +1,16 @@
 ---
+claimed_at: "2026-03-23T19:15:44Z"
+claimed_by: cli-user
+completed_at: "2026-03-23T19:16:48Z"
 complexity: low
 depends_on: []
+duration_minutes: 1.0793391128
 estimate_hours: 2
 id: P7.M1.E2.T002
 priority: medium
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-23T19:15:44Z"
+status: done
+tags: []
 title: Audit and standardize logging
 ---
 Review all log\! macro usage. Standardize: info for lifecycle (spawn, exit, resize), warn for recoverable issues (glyph miss, clipboard unavailable), error for failures (PTY creation, thread crash), debug for per-frame stats (cells updated, lock contention), trace for I/O bytes (behind trace_io feature). Acceptance: running with RUST_LOG=bevy_terminal=debug shows useful diagnostic info.

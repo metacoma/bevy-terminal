@@ -19,7 +19,7 @@ epics:
       locked: false
       name: Glyph Atlas
       path: 02-glyph-atlas
-      status: pending
+      status: done
     - complexity: high
       depends_on:
         - P1.M1.E2
@@ -29,9 +29,9 @@ epics:
       locked: false
       name: Terminal Material & WGSL Shader
       path: 03-terminal-material-wgsl-shader
-      status: pending
+      status: done
 estimate_hours: 28
 id: P1.M1
 locked: false
 name: Core Infrastructure
-status: pending
+status: done

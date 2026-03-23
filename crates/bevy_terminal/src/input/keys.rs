@@ -64,6 +64,7 @@ fn is_paste_shortcut(keys: &ButtonInput<KeyCode>, key: &Key) -> bool {
     false
 }
 
+#[cfg(feature = "clipboard")]
 /// Copy the focused terminal's current selection to the system clipboard.
 fn handle_copy(backend: &crate::pty::TerminalBackend) {
     let text = backend
@@ -85,6 +86,10 @@ fn handle_copy(backend: &crate::pty::TerminalBackend) {
     }
 }
 
+#[cfg(not(feature = "clipboard"))]
+fn handle_copy(_backend: &crate::pty::TerminalBackend) {}
+
+#[cfg(feature = "clipboard")]
 /// Paste from the system clipboard into the focused terminal's PTY.
 fn handle_paste(backend: &crate::pty::TerminalBackend, mode: TermMode) {
     let text = match arboard::Clipboard::new() {
@@ -115,8 +120,13 @@ fn handle_paste(backend: &crate::pty::TerminalBackend, mode: TermMode) {
         text.into_bytes()
     };
 
-    let _ = backend.sender.send(Msg::Input(bytes.into()));
+    if let Err(e) = backend.sender.send(Msg::Input(bytes.into())) {
+        log::debug!("Failed to send paste input to PTY: {e}");
+    }
 }
+
+#[cfg(not(feature = "clipboard"))]
+fn handle_paste(_backend: &crate::pty::TerminalBackend, _mode: TermMode) {}
 
 /// System that reads Bevy keyboard events and forwards them to the focused terminal's PTY.
 ///
@@ -174,7 +184,12 @@ pub fn keyboard_input_system(
             continue;
         }
 
-        let _ = backend.sender.send(Msg::Input(bytes.clone().into()));
+        #[cfg(feature = "trace_io")]
+        log::trace!("PTY write: backend={} bytes={:02x?}", backend_id.0, &bytes);
+
+        if let Err(e) = backend.sender.send(Msg::Input(bytes.clone().into())) {
+            log::debug!("Failed to send key input to PTY: {e}");
+        }
 
         terminal_input_writer.write(TerminalInput {
             backend_id: backend_id.0,
@@ -583,5 +598,77 @@ mod tests {
         let result = wrap_bracketed_paste(text, mode);
         let expected = b"\x1b[200~line1\nline2\nline3\x1b[201~";
         assert_eq!(result, expected.to_vec());
+    }
+
+    // --- Ctrl+special characters ---
+
+    #[test]
+    fn ctrl_bracket_sends_esc() {
+        let result = key_to_bytes(&Key::Character("[".into()), no_mode(), true, false, false);
+        assert_eq!(result, vec![0x1b]);
+    }
+
+    #[test]
+    fn ctrl_close_bracket_sends_gs() {
+        let result = key_to_bytes(&Key::Character("]".into()), no_mode(), true, false, false);
+        assert_eq!(result, vec![0x1d]);
+    }
+
+    #[test]
+    fn ctrl_backslash_sends_fs() {
+        let result = key_to_bytes(&Key::Character("\\".into()), no_mode(), true, false, false);
+        assert_eq!(result, vec![0x1c]);
+    }
+
+    #[test]
+    fn ctrl_underscore_sends_us() {
+        let result = key_to_bytes(&Key::Character("_".into()), no_mode(), true, false, false);
+        assert_eq!(result, vec![0x1f]);
+    }
+
+    #[test]
+    fn ctrl_at_sends_nul() {
+        let result = key_to_bytes(&Key::Character("@".into()), no_mode(), true, false, false);
+        assert_eq!(result, vec![0x00]);
+    }
+
+    #[test]
+    fn ctrl_space_sends_nul() {
+        let result = key_to_bytes(&Key::Character(" ".into()), no_mode(), true, false, false);
+        assert_eq!(result, vec![0x00]);
+    }
+
+    // --- Home/End in app cursor mode ---
+
+    #[test]
+    fn home_app_cursor() {
+        let result = key_to_bytes(&Key::Home, app_cursor_mode(), false, false, false);
+        assert_eq!(result, b"\x1bOH".to_vec());
+    }
+
+    #[test]
+    fn end_app_cursor() {
+        let result = key_to_bytes(&Key::End, app_cursor_mode(), false, false, false);
+        assert_eq!(result, b"\x1bOF".to_vec());
+    }
+
+    #[test]
+    fn home_normal_mode() {
+        let result = key_to_bytes(&Key::Home, no_mode(), false, false, false);
+        assert_eq!(result, b"\x1b[H".to_vec());
+    }
+
+    #[test]
+    fn end_normal_mode() {
+        let result = key_to_bytes(&Key::End, no_mode(), false, false, false);
+        assert_eq!(result, b"\x1b[F".to_vec());
+    }
+
+    // --- F11 plain ---
+
+    #[test]
+    fn plain_f11() {
+        let result = key_to_bytes(&Key::F11, no_mode(), false, false, false);
+        assert_eq!(result, b"\x1b[23~".to_vec());
     }
 }

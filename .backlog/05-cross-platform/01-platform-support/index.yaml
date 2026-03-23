@@ -9,7 +9,7 @@ epics:
       locked: false
       name: macOS & Windows PTY
       path: 01-macos-windows-pty
-      status: pending
+      status: done
     - complexity: medium
       depends_on: []
       description: 'GitHub Actions CI workflow: build + test on Linux, macOS, Windows. Matrix strategy for all three platforms. Cargo clippy + cargo test gates.'
@@ -18,9 +18,9 @@ epics:
       locked: false
       name: CI Pipeline
       path: 02-ci-pipeline
-      status: pending
+      status: done
 estimate_hours: 20
 id: P5.M1
 locked: false
 name: Platform Support
-status: pending
+status: done

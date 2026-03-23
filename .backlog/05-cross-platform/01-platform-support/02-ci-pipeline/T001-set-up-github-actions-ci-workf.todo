@@ -1,13 +1,16 @@
 ---
+claimed_at: "2026-03-23T19:42:29Z"
+claimed_by: cli-user
+completed_at: "2026-03-23T19:42:29Z"
 complexity: medium
 depends_on: []
+duration_minutes: 0.01133126975
 estimate_hours: 3
 id: P5.M1.E2.T001
 priority: medium
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-23T19:42:29Z"
+status: done
+tags: []
 title: Set up GitHub Actions CI workflow
 ---
 Create .github/workflows/ci.yml. Matrix strategy: os=[ubuntu-latest, macos-latest, windows-latest]. Steps: checkout, install Rust toolchain, cargo check, cargo clippy -- -D warnings, cargo test. Cache cargo registry and target directory. Trigger on push to main and pull requests. Acceptance: CI passes on all three platforms.

@@ -1,3 +1,5 @@
+//! PTY backend management: terminal process spawning, event bridging, and lifecycle cleanup.
+
 pub mod bridge;
 pub mod event_listener;
 
@@ -36,14 +38,26 @@ use event_listener::BevyEventListener;
 // Environment variables are passed as a `HashMap<String, String>` which works
 // on all platforms (PATH separator differences are handled by the OS).
 
+/// State for a single PTY-backed terminal session.
+///
+/// Each instance owns the terminal emulator state (behind a [`FairMutex`] for
+/// concurrent access), a channel sender for writing to the PTY, a receiver for
+/// PTY events, and the event loop thread handle.
 pub struct TerminalBackend {
+    /// The alacritty terminal emulator state, shared with the event loop thread.
     pub term: Arc<FairMutex<Term<BevyEventListener>>>,
+    /// Sender for writing input bytes and control messages to the PTY event loop.
     pub sender: EventLoopSender,
+    /// Receiver for terminal events (title changes, bell, child exit, etc.).
     pub event_rx: Receiver<alacritty_terminal::event::Event>,
+    /// Handle to the PTY event loop thread; `None` after cleanup.
     pub event_loop_handle: Option<JoinHandle<(EventLoop<tty::Pty, BevyEventListener>, State)>>,
+    /// Whether this backend's child process is still running.
     pub alive: bool,
 }
 
+/// Resource that manages all active [`TerminalBackend`] instances, keyed by a
+/// monotonically increasing `u64` identifier.
 #[derive(Resource, Default)]
 pub struct TerminalInstances {
     backends: HashMap<u64, TerminalBackend>,
@@ -51,6 +65,7 @@ pub struct TerminalInstances {
 }
 
 impl TerminalInstances {
+    /// Insert a backend and return its assigned unique ID.
     pub fn insert(&mut self, backend: TerminalBackend) -> u64 {
         let id = self.next_id;
         self.next_id += 1;
@@ -58,27 +73,34 @@ impl TerminalInstances {
         id
     }
 
+    /// Look up a backend by ID.
     pub fn get(&self, id: u64) -> Option<&TerminalBackend> {
         self.backends.get(&id)
     }
 
+    /// Look up a backend mutably by ID.
     pub fn get_mut(&mut self, id: u64) -> Option<&mut TerminalBackend> {
         self.backends.get_mut(&id)
     }
 
+    /// Remove and return a backend by ID, or `None` if not found.
     pub fn remove(&mut self, id: u64) -> Option<TerminalBackend> {
         self.backends.remove(&id)
     }
 
+    /// Iterate over all backends as `(id, backend)` pairs.
     pub fn iter(&self) -> impl Iterator<Item = (&u64, &TerminalBackend)> {
         self.backends.iter()
     }
 
+    /// Iterate mutably over all backends as `(id, backend)` pairs.
     pub fn iter_mut(&mut self) -> impl Iterator<Item = (&u64, &mut TerminalBackend)> {
         self.backends.iter_mut()
     }
 }
 
+/// System that reads [`SpawnTerminal`] messages and creates a PTY backend + Bevy entity
+/// for each request. Skips gracefully if PTY creation or event loop spawning fails.
 pub fn spawn_terminal_system(
     mut messages: MessageReader<SpawnTerminal>,
     mut instances: ResMut<TerminalInstances>,
@@ -174,6 +196,12 @@ pub fn spawn_terminal_system(
             alive: true,
         };
         let backend_id = instances.insert(backend);
+        log::info!(
+            "Spawned terminal backend {} ({}x{})",
+            backend_id,
+            config.cols,
+            config.rows
+        );
 
         // 13. Spawn Bevy entity.
         let (cell_width, cell_height) = atlas
@@ -197,6 +225,8 @@ pub fn spawn_terminal_system(
     }
 }
 
+/// System that despawns terminal entities marked [`TerminalExited`], signals PTY
+/// shutdown, and cleans up the backend from [`TerminalInstances`].
 pub fn terminal_cleanup_system(
     query: Query<(Entity, &TerminalBackendId, Option<&TerminalBorder>), With<TerminalExited>>,
     mut instances: ResMut<TerminalInstances>,
@@ -206,9 +236,26 @@ pub fn terminal_cleanup_system(
         if let Some(mut backend) = instances.remove(backend_id.0) {
             // Signal shutdown by sending Msg::Shutdown via the sender.
             let _ = backend.sender.send(Msg::Shutdown);
-            // Drop the handle (the thread will finish on its own).
+            // Check if the event loop thread finished (possibly via panic).
             if let Some(handle) = backend.event_loop_handle.take() {
-                drop(handle);
+                if handle.is_finished() {
+                    match handle.join() {
+                        Ok(_) => {}
+                        Err(panic_payload) => {
+                            let msg = panic_payload
+                                .downcast_ref::<String>()
+                                .map(|s| s.as_str())
+                                .or_else(|| panic_payload.downcast_ref::<&str>().copied())
+                                .unwrap_or("unknown panic");
+                            log::error!(
+                                "Terminal backend {} event loop panicked: {}",
+                                backend_id.0,
+                                msg
+                            );
+                        }
+                    }
+                }
+                // If not finished, drop the handle; the thread will exit after shutdown.
             }
             log::info!("Terminal backend {} cleaned up", backend_id.0);
         }

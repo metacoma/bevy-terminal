@@ -4,11 +4,11 @@ phases:
       description: Single terminal, white text on black, basic keyboard input. Establishes workspace, rendering pipeline, PTY backend, and first working demo.
       estimate_hours: 60
       id: P1
-      locked: false
+      locked: true
       name: Foundation & Minimal Terminal
       path: 01-foundation-minimal-terminal
       priority: critical
-      status: pending
+      status: done
       weeks: 2
     - depends_on: []
       description: 'Full keyboard translation, ANSI color support, cursor rendering, bold/italic font variants, cell attribute flags. Verification: vim with syntax highlighting, htop, cursor blinks.'
@@ -24,31 +24,31 @@ phases:
       description: Multiple terminals with independent PTYs, focus management, text selection, scrollback, damage tracking, terminal resize.
       estimate_hours: 48
       id: P3
-      locked: false
+      locked: true
       name: Multi-Terminal & Selection
       path: 03-multi-terminal-selection
       priority: high
-      status: pending
+      status: done
       weeks: 2
     - depends_on: []
       description: 'Feature-complete terminal rendering: underline styles, strikethrough, wide characters (CJK), dynamic glyph rasterization, clipboard integration.'
       estimate_hours: 24
       id: P4
-      locked: false
+      locked: true
       name: Decorations & Wide Chars
       path: 04-decorations-wide-chars
       priority: medium
-      status: pending
+      status: done
       weeks: 1
     - depends_on: []
       description: macOS and Windows (ConPTY) support, platform-specific input handling, CI setup for all three platforms.
       estimate_hours: 24
       id: P5
-      locked: false
+      locked: true
       name: Cross-Platform
       path: 05-cross-platform
       priority: medium
-      status: pending
+      status: done
       weeks: 1
     - depends_on: []
       description: Polished demo with 2D pan-and-zoom and 3D terminal surface modes, mode toggle, terminal spawn UI.
@@ -64,11 +64,11 @@ phases:
       description: 'Production-quality library: API docs, error handling audit, logging, performance profiling, tests, feature flags, crates.io release.'
       estimate_hours: 32
       id: P7
-      locked: false
+      locked: true
       name: Polish & Publish
       path: 07-polish-publish
       priority: medium
-      status: pending
+      status: done
       weeks: 1
 project: bevy-terminal
 timeline_weeks: 0

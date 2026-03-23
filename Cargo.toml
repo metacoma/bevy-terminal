@@ -13,3 +13,4 @@ thiserror = "2"
 parking_lot = "0.12"
 unicode-width = "0.2"
 arboard = "3"
+serde = { version = "1", features = ["derive"] }

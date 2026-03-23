@@ -4,7 +4,7 @@ estimate_hours: 8
 id: P5.M1.E2
 locked: false
 name: CI Pipeline
-status: pending
+status: done
 tasks:
     - complexity: medium
       depends_on: []
@@ -12,7 +12,8 @@ tasks:
       file: T001-set-up-github-actions-ci-workf.todo
       id: T001
       priority: medium
-      status: pending
+      status: done
+      tags: []
       title: Set up GitHub Actions CI workflow
     - complexity: low
       depends_on: []
@@ -20,5 +21,6 @@ tasks:
       file: T002-add-cargo-fmt-check-to-ci.todo
       id: T002
       priority: low
-      status: pending
+      status: done
+      tags: []
       title: Add cargo fmt check to CI

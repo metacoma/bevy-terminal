@@ -1,13 +1,16 @@
 ---
+claimed_at: "2026-03-23T19:42:27Z"
+claimed_by: cli-user
+completed_at: "2026-03-23T19:42:27Z"
 complexity: high
 depends_on: []
+duration_minutes: 0.012439246966666666
 estimate_hours: 4
 id: P1.M2.E1.T003
 priority: critical
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-23T19:42:27Z"
+status: done
+tags: []
 title: Implement spawn_terminal_system
 ---
 In pty/mod.rs. System reads SpawnTerminal events. For each: create crossbeam channel, create BevyEventListener, compute WindowSize from config, create alacritty Config, create Term::new(), wrap in Arc<FairMutex>, create PTY via alacritty_terminal::tty::new(), create EventLoop::new(), get Notifier from channel(), spawn event loop thread, create TerminalBackend, insert into TerminalInstances, create ShaderStorageBuffer + TerminalMaterial assets, spawn entity with all components (Terminal, config, dimensions, dirty, backend_id, Mesh2d, MeshMaterial2d, transform). Acceptance: spawning a terminal creates a running shell process visible in ps.

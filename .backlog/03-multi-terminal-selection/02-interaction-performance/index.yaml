@@ -9,7 +9,7 @@ epics:
       locked: false
       name: Selection & Scrollback
       path: 01-selection-scrollback
-      status: pending
+      status: done
     - complexity: high
       depends_on: []
       description: 'Use term.damage() / TermDamage API for partial cell buffer updates (only update changed lines). Terminal resize system: viewport change -> recalculate rows/cols -> term.resize() + Msg::Resize to PTY. Files: render/cell_buffer.rs, resize.rs'
@@ -18,9 +18,9 @@ epics:
       locked: false
       name: Damage Tracking & Resize
       path: 02-damage-tracking-resize
-      status: pending
+      status: done
 estimate_hours: 28
 id: P3.M2
 locked: false
 name: Interaction & Performance
-status: pending
+status: done

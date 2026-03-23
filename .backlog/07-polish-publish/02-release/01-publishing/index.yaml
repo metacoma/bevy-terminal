@@ -4,7 +4,7 @@ estimate_hours: 8
 id: P7.M2.E1
 locked: false
 name: Publishing
-status: pending
+status: done
 tasks:
     - complexity: low
       depends_on: []
@@ -12,7 +12,8 @@ tasks:
       file: T001-implement-feature-flags.todo
       id: T001
       priority: medium
-      status: pending
+      status: done
+      tags: []
       title: Implement feature flags
     - complexity: low
       depends_on: []
@@ -20,5 +21,6 @@ tasks:
       file: T002-prepare-and-execute-crates-io.todo
       id: T002
       priority: medium
-      status: pending
+      status: done
+      tags: []
       title: Prepare and execute crates.io publish

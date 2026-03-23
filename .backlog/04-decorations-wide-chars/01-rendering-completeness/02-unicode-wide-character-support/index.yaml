@@ -4,7 +4,7 @@ estimate_hours: 10
 id: P4.M1.E2
 locked: false
 name: Unicode & Wide Character Support
-status: pending
+status: done
 tasks:
     - complexity: high
       depends_on: []
@@ -12,7 +12,8 @@ tasks:
       file: T001-implement-wide-character-atlas.todo
       id: T001
       priority: medium
-      status: pending
+      status: done
+      tags: []
       title: Implement wide character atlas slots
     - complexity: medium
       depends_on: []
@@ -20,7 +21,8 @@ tasks:
       file: T002-update-shader-for-wide-charact.todo
       id: T002
       priority: medium
-      status: pending
+      status: done
+      tags: []
       title: Update shader for wide characters
     - complexity: medium
       depends_on: []
@@ -28,5 +30,6 @@ tasks:
       file: T003-implement-dynamic-glyph-raster.todo
       id: T003
       priority: medium
-      status: pending
+      status: done
+      tags: []
       title: Implement dynamic glyph rasterization

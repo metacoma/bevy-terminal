@@ -9,9 +9,9 @@ epics:
       locked: false
       name: Publishing
       path: 01-publishing
-      status: pending
+      status: done
 estimate_hours: 8
 id: P7.M2
 locked: false
 name: Release
-status: pending
+status: done

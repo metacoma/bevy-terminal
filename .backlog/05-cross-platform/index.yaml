@@ -2,7 +2,7 @@ complexity: medium
 depends_on: []
 estimate_hours: 24
 id: P5
-locked: false
+locked: true
 milestones:
     - complexity: medium
       depends_on: []
@@ -12,7 +12,7 @@ milestones:
       locked: false
       name: Platform Support
       path: 01-platform-support
-      status: pending
+      status: done
 name: Cross-Platform
-status: pending
+status: done
 weeks: 1

@@ -2,8 +2,19 @@
 name = "bevy_terminal"
 version = "0.1.0"
 edition = "2024"
-description = "A Bevy plugin for terminal emulation using alacritty_terminal"
+description = "A Bevy plugin for embedding terminal emulators as entities in 2D or 3D Bevy scenes"
 license = "Unlicense"
+readme = "../../README.md"
+documentation = "https://docs.rs/bevy_terminal"
+keywords = ["bevy", "terminal", "emulator", "pty", "gpu"]
+categories = ["game-engines", "graphics", "command-line-interface"]
+
+[features]
+default = ["default_font", "clipboard"]
+default_font = []
+clipboard = ["dep:arboard"]
+trace_io = []
+serde = ["dep:serde"]
 
 [dependencies]
 bevy = { workspace = true }
@@ -15,4 +26,5 @@ log = { workspace = true }
 thiserror = { workspace = true }
 parking_lot = { workspace = true }
 unicode-width = { workspace = true }
-arboard = { workspace = true }
+arboard = { workspace = true, optional = true }
+serde = { workspace = true, optional = true }

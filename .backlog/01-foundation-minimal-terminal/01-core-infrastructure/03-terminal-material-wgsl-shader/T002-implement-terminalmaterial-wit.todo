@@ -1,13 +1,16 @@
 ---
+claimed_at: "2026-03-23T19:42:27Z"
+claimed_by: cli-user
+completed_at: "2026-03-23T19:42:27Z"
 complexity: high
 depends_on: []
+duration_minutes: 0.0073443658
 estimate_hours: 3
 id: P1.M1.E3.T002
 priority: critical
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-23T19:42:27Z"
+status: done
+tags: []
 title: Implement TerminalMaterial with AsBindGroup
 ---
 Create render/material.rs. TerminalMaterial: Asset + TypePath + AsBindGroup + Clone + Debug. Bindings: #[storage(0, read_only)] cell_buffer: Handle<ShaderStorageBuffer>, #[texture(1)] #[sampler(2)] glyph_atlas: Handle<Image>, #[uniform(3)] params: TerminalRenderParams. Implement Material2d: fragment_shader() returns embedded shader or asset path. Acceptance: Material2dPlugin::<TerminalMaterial> registers without panic.

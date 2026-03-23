@@ -9,9 +9,9 @@ epics:
       locked: false
       name: Terminal Spawning & Focus
       path: 01-terminal-spawning-focus
-      status: pending
+      status: done
 estimate_hours: 20
 id: P3.M1
 locked: false
 name: Multi-Terminal Management
-status: pending
+status: done

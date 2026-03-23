@@ -2,7 +2,7 @@ complexity: medium
 depends_on: []
 estimate_hours: 24
 id: P4
-locked: false
+locked: true
 milestones:
     - complexity: medium
       depends_on: []
@@ -12,7 +12,7 @@ milestones:
       locked: false
       name: Rendering Completeness
       path: 01-rendering-completeness
-      status: pending
+      status: done
     - complexity: medium
       depends_on: []
       description: OSC 52 clipboard protocol, Bevy/winit clipboard bridge.
@@ -21,7 +21,7 @@ milestones:
       locked: false
       name: System Integration
       path: 02-system-integration
-      status: pending
+      status: done
 name: Decorations & Wide Chars
-status: pending
+status: done
 weeks: 1

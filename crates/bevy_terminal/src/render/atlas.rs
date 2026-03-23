@@ -55,20 +55,23 @@ impl GlyphAtlas {
         let mut font_system = FontSystem::new();
         let swash_cache = SwashCache::new();
 
-        // Try to load bundled JetBrains Mono font variants.
-        let font_dir = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets/fonts"));
-        for filename in &[
-            "JetBrainsMono-Regular.ttf",
-            "JetBrainsMono-Bold.ttf",
-            "JetBrainsMono-Italic.ttf",
-            "JetBrainsMono-BoldItalic.ttf",
-        ] {
-            let path = font_dir.join(filename);
-            if let Ok(data) = std::fs::read(&path) {
-                font_system.db_mut().load_font_data(data);
-                log::info!("Loaded bundled font: {}", filename);
+        // Load bundled JetBrains Mono font variants when the default_font feature is enabled.
+        // Uses include_bytes! to embed fonts in the binary for crates.io compatibility.
+        #[cfg(feature = "default_font")]
+        {
+            let fonts: &[(&str, &[u8])] = &[
+                ("JetBrainsMono-Regular.ttf", include_bytes!("../../fonts/JetBrainsMono-Regular.ttf")),
+                ("JetBrainsMono-Bold.ttf", include_bytes!("../../fonts/JetBrainsMono-Bold.ttf")),
+                ("JetBrainsMono-Italic.ttf", include_bytes!("../../fonts/JetBrainsMono-Italic.ttf")),
+                ("JetBrainsMono-BoldItalic.ttf", include_bytes!("../../fonts/JetBrainsMono-BoldItalic.ttf")),
+            ];
+            for (name, data) in fonts {
+                font_system.db_mut().load_font_data(data.to_vec());
+                log::info!("Loaded bundled font: {}", name);
             }
         }
+        #[cfg(not(feature = "default_font"))]
+        log::info!("default_font feature disabled; using system fonts only");
 
         // Measure cell dimensions using a reference character
         let (cell_width, cell_height, baseline_offset) = measure_cell(&mut font_system, font_size);
@@ -144,9 +147,10 @@ impl GlyphAtlas {
         }
 
         // Pre-render all initial glyphs (regular variant only for Phase 1)
-        let image = images
-            .get_mut(&image_handle)
-            .expect("atlas image just created");
+        let Some(image) = images.get_mut(&image_handle) else {
+            log::error!("Failed to retrieve atlas image immediately after creation");
+            return atlas;
+        };
         for ch in chars_to_render {
             let key = GlyphKey {
                 character: ch,
@@ -216,8 +220,8 @@ impl GlyphAtlas {
     fn allocate_slot(&mut self, slot_width: u32) -> Option<(u32, u32)> {
         let (col, row) = self.next_slot;
         if row >= self.atlas_rows {
-            log::error!(
-                "Glyph atlas is full ({} x {} slots). Cannot allocate more glyphs.",
+            log::warn!(
+                "Glyph atlas full ({} x {} slots), will attempt to grow",
                 self.atlas_cols,
                 self.atlas_rows
             );

@@ -2,7 +2,7 @@ complexity: medium
 depends_on: []
 estimate_hours: 48
 id: P3
-locked: false
+locked: true
 milestones:
     - complexity: medium
       depends_on: []
@@ -12,7 +12,7 @@ milestones:
       locked: false
       name: Multi-Terminal Management
       path: 01-multi-terminal-management
-      status: pending
+      status: done
     - complexity: high
       depends_on: []
       description: Text selection, scrollback, damage-based partial updates, terminal resize.
@@ -21,7 +21,7 @@ milestones:
       locked: false
       name: Interaction & Performance
       path: 02-interaction-performance
-      status: pending
+      status: done
 name: Multi-Terminal & Selection
-status: pending
+status: done
 weeks: 2

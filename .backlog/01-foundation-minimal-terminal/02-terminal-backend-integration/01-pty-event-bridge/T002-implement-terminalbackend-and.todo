@@ -1,13 +1,16 @@
 ---
+claimed_at: "2026-03-23T19:42:27Z"
+claimed_by: cli-user
+completed_at: "2026-03-23T19:42:27Z"
 complexity: high
 depends_on: []
+duration_minutes: 0.011471269866666666
 estimate_hours: 3
 id: P1.M2.E1.T002
 priority: critical
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-23T19:42:27Z"
+status: done
+tags: []
 title: Implement TerminalBackend and TerminalInstances
 ---
 Create pty/mod.rs. TerminalBackend struct: term(Arc<FairMutex<Term<BevyEventListener>>>), notifier(Notifier wrapping EventLoopSender), event_rx(Receiver<Event>), event_loop_handle(Option<JoinHandle<()>>), alive(bool). TerminalInstances resource: HashMap<u64, TerminalBackend>, next_id counter, methods: insert, get, get_mut, remove. Acceptance: types compile, TerminalInstances is Send+Sync.

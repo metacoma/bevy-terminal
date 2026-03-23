@@ -2,7 +2,7 @@ complexity: medium
 depends_on: []
 estimate_hours: 60
 id: P1
-locked: false
+locked: true
 milestones:
     - complexity: high
       depends_on: []
@@ -12,7 +12,7 @@ milestones:
       locked: false
       name: Core Infrastructure
       path: 01-core-infrastructure
-      status: pending
+      status: done
     - complexity: high
       depends_on:
         - P1.M1
@@ -22,7 +22,7 @@ milestones:
       locked: false
       name: Terminal Backend & Integration
       path: 02-terminal-backend-integration
-      status: pending
+      status: done
 name: Foundation & Minimal Terminal
-status: pending
+status: done
 weeks: 2

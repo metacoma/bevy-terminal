@@ -1,13 +1,16 @@
 ---
+claimed_at: "2026-03-23T19:42:29Z"
+claimed_by: cli-user
+completed_at: "2026-03-23T19:42:29Z"
 complexity: high
 depends_on: []
+duration_minutes: 0.0026144633666666667
 estimate_hours: 3
 id: P4.M1.E2.T001
 priority: medium
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-23T19:42:29Z"
+status: done
+tags: []
 title: Implement wide character atlas slots
 ---
 Modify GlyphAtlas: detect wide chars (unicode_width::UnicodeWidthChar::width() == 2). Allocate 2*cell_width x cell_height slots for wide glyphs. Track slot width in GlyphAtlasEntry. During cell packing: set WIDE_CHAR (0x0080) flag on first cell, WIDE_SPACER (0x0100) on second cell. Wide cell's glyph coords point to the double-width slot. Acceptance: CJK characters (e.g., echo '你好世界') render at correct double width.

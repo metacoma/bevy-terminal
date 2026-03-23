@@ -1,13 +1,16 @@
 ---
+claimed_at: "2026-03-23T19:42:29Z"
+claimed_by: cli-user
+completed_at: "2026-03-23T19:42:29Z"
 complexity: high
 depends_on: []
+duration_minutes: 0.009434628316666667
 estimate_hours: 4
 id: P5.M1.E1.T002
 priority: medium
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-23T19:42:29Z"
+status: done
+tags: []
 title: Test and fix Windows ConPTY integration
 ---
 Test on Windows 10/11: verify ConPTY path in alacritty_terminal::tty. Test with cmd.exe and PowerShell. Handle ConPTY limitations (no italic rendering, potential encoding differences). Test with Windows-specific paths and environment. May need conditional compilation for Windows-specific behavior. Acceptance: demo app runs on Windows, PowerShell works as shell.

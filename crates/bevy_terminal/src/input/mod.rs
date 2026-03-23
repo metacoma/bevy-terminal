@@ -1,3 +1,5 @@
+//! Input handling: keyboard translation, mouse selection, clipboard integration, and focus management.
+
 pub mod clipboard;
 pub mod focus;
 pub mod keys;

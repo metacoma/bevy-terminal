@@ -4,7 +4,7 @@ estimate_hours: 12
 id: P5.M1.E1
 locked: false
 name: macOS & Windows PTY
-status: pending
+status: done
 tasks:
     - complexity: medium
       depends_on: []
@@ -12,7 +12,8 @@ tasks:
       file: T001-test-and-fix-macos-pty-integra.todo
       id: T001
       priority: medium
-      status: pending
+      status: done
+      tags: []
       title: Test and fix macOS PTY integration
     - complexity: high
       depends_on: []
@@ -20,7 +21,8 @@ tasks:
       file: T002-test-and-fix-windows-conpty-in.todo
       id: T002
       priority: medium
-      status: pending
+      status: done
+      tags: []
       title: Test and fix Windows ConPTY integration
     - complexity: medium
       depends_on: []
@@ -28,5 +30,6 @@ tasks:
       file: T003-handle-platform-specific-input.todo
       id: T003
       priority: medium
-      status: pending
+      status: done
+      tags: []
       title: Handle platform-specific input differences

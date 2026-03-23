@@ -107,7 +107,9 @@ pub fn terminal_resize_system(
                 cell_width: cell_width as u16,
                 cell_height: cell_height as u16,
             };
-            let _ = backend.sender.send(Msg::Resize(window_size));
+            if let Err(e) = backend.sender.send(Msg::Resize(window_size)) {
+                log::debug!("Failed to send resize to PTY: {e}");
+            }
         }
 
         // 3. Recreate the SSBO with new size.

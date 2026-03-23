@@ -11,7 +11,7 @@ epics:
       locked: false
       name: PTY & Event Bridge
       path: 01-pty-event-bridge
-      status: pending
+      status: done
     - complexity: high
       depends_on:
         - P1.M1.E3
@@ -22,9 +22,9 @@ epics:
       locked: false
       name: Basic Input & Demo Integration
       path: 02-basic-input-demo-integration
-      status: pending
+      status: done
 estimate_hours: 32
 id: P1.M2
 locked: false
 name: Terminal Backend & Integration
-status: pending
+status: done

@@ -8,6 +8,7 @@ use crate::events::TerminalEvent;
 /// store text in the clipboard, this system writes that text to the system
 /// clipboard via arboard.
 pub fn clipboard_event_system(mut events: MessageReader<TerminalEvent>) {
+    #[cfg(feature = "clipboard")]
     for event in events.read() {
         if let TerminalEvent::ClipboardStore { text, .. } = event {
             match arboard::Clipboard::new() {
@@ -22,4 +23,7 @@ pub fn clipboard_event_system(mut events: MessageReader<TerminalEvent>) {
             }
         }
     }
+    // Drain events when clipboard feature is disabled to avoid accumulation.
+    #[cfg(not(feature = "clipboard"))]
+    for _ in events.read() {}
 }

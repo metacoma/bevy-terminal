@@ -1,13 +1,16 @@
 ---
+claimed_at: "2026-03-23T19:42:28Z"
+claimed_by: cli-user
+completed_at: "2026-03-23T19:42:28Z"
 complexity: medium
 depends_on: []
+duration_minutes: 0.004107598683333333
 estimate_hours: 3
 id: P3.M1.E1.T001
 priority: high
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-23T19:42:28Z"
+status: done
+tags: []
 title: Implement multi-terminal spawning
 ---
 Modify spawn_terminal_system to handle multiple SpawnTerminal events per frame. Each terminal gets independent PTY, EventLoop thread, backend entry in TerminalInstances. Position terminals in world space via Transform component. Demo: spawn 4 terminals in a 2x2 grid layout. Acceptance: 4 independent terminals running different shells simultaneously.

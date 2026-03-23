@@ -1,13 +1,16 @@
 ---
+claimed_at: "2026-03-23T19:42:29Z"
+claimed_by: cli-user
+completed_at: "2026-03-23T19:42:29Z"
 complexity: medium
 depends_on: []
+duration_minutes: 0.0046443835
 estimate_hours: 3
 id: P4.M1.E2.T003
 priority: medium
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-23T19:42:29Z"
+status: done
+tags: []
 title: Implement dynamic glyph rasterization
 ---
 GlyphAtlas::get_or_rasterize(): if glyph not in HashMap, rasterize on demand using SwashCache, pack into next available atlas slot, update atlas Image texture, add to HashMap. Handle atlas exhaustion: allocate larger atlas, repack existing glyphs. Log warning on atlas resize. Acceptance: displaying text with uncommon Unicode characters (mathematical symbols, emoji) works after brief rasterization.

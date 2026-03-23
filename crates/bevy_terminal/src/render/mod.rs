@@ -1,3 +1,5 @@
+//! Terminal rendering pipeline: glyph atlas, packed cell buffers, materials, and GPU sync.
+
 pub mod atlas;
 pub mod cell_buffer;
 pub mod color;

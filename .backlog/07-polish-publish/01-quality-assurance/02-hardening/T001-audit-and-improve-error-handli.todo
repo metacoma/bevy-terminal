@@ -1,13 +1,16 @@
 ---
+claimed_at: "2026-03-23T19:14:24Z"
+claimed_by: cli-user
+completed_at: "2026-03-23T19:15:44Z"
 complexity: medium
 depends_on: []
+duration_minutes: 1.3476029365
 estimate_hours: 3
 id: P7.M1.E2.T001
 priority: medium
-status: pending
-tags:
-    - idea
-    - planning
+started_at: "2026-03-23T19:14:24Z"
+status: done
+tags: []
 title: Audit and improve error handling
 ---
 Review all Result/Option usage. Ensure: PTY creation failure logs and skips gracefully, event loop thread panic is caught via JoinHandle, channel disconnection is handled as PTY exit, glyph rasterization failure falls back to placeholder glyph, font loading failure falls back to default. All TerminalError variants have meaningful context. Acceptance: no panics on error paths, all errors logged clearly.

@@ -4,7 +4,7 @@ estimate_hours: 12
 id: P3.M2.E2
 locked: false
 name: Damage Tracking & Resize
-status: pending
+status: done
 tasks:
     - complexity: high
       depends_on: []
@@ -12,7 +12,8 @@ tasks:
       file: T001-implement-damage-based-partial.todo
       id: T001
       priority: high
-      status: pending
+      status: done
+      tags: []
       title: Implement damage-based partial buffer updates
     - complexity: medium
       depends_on: []
@@ -20,5 +21,6 @@ tasks:
       file: T002-implement-terminal-resize-syst.todo
       id: T002
       priority: high
-      status: pending
+      status: done
+      tags: []
       title: Implement terminal resize system

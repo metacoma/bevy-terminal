@@ -1,25 +1,23 @@
 mod mode_2d;
 mod mode_3d;
+mod mode_command_deck;
 
 use bevy::asset::AssetPlugin;
-use bevy::pbr::MeshMaterial3d;
 use bevy::prelude::*;
-use bevy::sprite_render::MeshMaterial2d;
 use bevy_terminal::{
-    BevyTerminalPlugin, SpawnTerminal, Terminal, Terminal3d, TerminalConfig, TerminalDimensions,
-    TerminalExited, TerminalFocused,
+    BevyTerminalPlugin, SpawnTerminal, Terminal, Terminal3d, TerminalConfig,
+    TerminalDimensions, TerminalExited, TerminalFocused,
 };
-use bevy_terminal::render::material::TerminalMaterial;
-use bevy_terminal::render::material3d::TerminalMaterial3d;
-use bevy_terminal::render::systems::TerminalSsboHandle;
 use mode_2d::{CameraController2d, Mode2dCameraPlugin};
 use mode_3d::{Mode3dCameraPlugin, ModeEntity};
+use mode_command_deck::CommandDeckPlugin;
 
 #[derive(States, Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 enum DemoMode {
-    #[default]
     Mode2D,
     Mode3D,
+    #[default]
+    CommandDeck,
 }
 
 fn main() {
@@ -28,7 +26,7 @@ fn main() {
             DefaultPlugins
                 .set(WindowPlugin {
                     primary_window: Some(Window {
-                        title: "bevy-terminal demo [2D] — F1 to toggle".into(),
+                        title: "bevy-terminal COMMAND DECK -- F1 to toggle".into(),
                         ..default()
                     }),
                     ..default()
@@ -39,13 +37,15 @@ fn main() {
                 }),
         )
         .add_plugins(BevyTerminalPlugin)
-        .add_plugins((Mode2dCameraPlugin, Mode3dCameraPlugin))
+        .add_plugins((Mode2dCameraPlugin, Mode3dCameraPlugin, CommandDeckPlugin))
         .init_state::<DemoMode>()
-        .add_systems(Startup, (setup, setup_status_bar))
-        .add_systems(OnEnter(DemoMode::Mode2D), enter_2d_mode)
-        .add_systems(OnEnter(DemoMode::Mode3D), enter_3d_mode)
+        .add_systems(Startup, setup_status_bar)
+        .add_systems(OnEnter(DemoMode::Mode2D), (setup_2d_terminals, enter_2d_mode))
+        .add_systems(OnEnter(DemoMode::Mode3D), (setup_2d_terminals, enter_3d_mode))
+        .add_systems(OnEnter(DemoMode::CommandDeck), enter_command_deck)
         .add_systems(OnExit(DemoMode::Mode2D), cleanup_mode)
         .add_systems(OnExit(DemoMode::Mode3D), cleanup_mode)
+        .add_systems(OnExit(DemoMode::CommandDeck), cleanup_mode)
         .add_systems(
             Update,
             (
@@ -55,6 +55,7 @@ fn main() {
                 handle_terminal_close,
                 animate_spawn,
                 update_status_bar,
+                mode_command_deck::orient_deck_terminals,
             ),
         )
         .run();
@@ -66,7 +67,7 @@ const CELL_WIDTH: f32 = 8.4;
 const CELL_HEIGHT: f32 = 16.8;
 const GAP: f32 = 16.0;
 
-fn setup(mut spawn_writer: MessageWriter<SpawnTerminal>) {
+fn setup_2d_terminals(mut spawn_writer: MessageWriter<SpawnTerminal>) {
     let term_w = GRID_COLS as f32 * CELL_WIDTH;
     let term_h = GRID_ROWS as f32 * CELL_HEIGHT;
 
@@ -102,7 +103,8 @@ fn toggle_mode_system(
     if keys.just_pressed(KeyCode::F1) {
         match state.get() {
             DemoMode::Mode2D => next_state.set(DemoMode::Mode3D),
-            DemoMode::Mode3D => next_state.set(DemoMode::Mode2D),
+            DemoMode::Mode3D => next_state.set(DemoMode::CommandDeck),
+            DemoMode::CommandDeck => next_state.set(DemoMode::Mode2D),
         }
     }
 }
@@ -113,27 +115,20 @@ fn cleanup_mode(
     terminals: Query<(Entity, Option<&bevy_terminal::TerminalBorder>), With<Terminal>>,
     mut commands: Commands,
 ) {
-    // Despawn mode-specific entities (cameras, lights).
+    // Despawn mode-specific entities (cameras, lights, particles, grid, etc.).
     for entity in mode_entities.iter() {
         commands.entity(entity).despawn();
     }
 
-    // Strip all rendering components from terminals (both 2D and 3D).
+    // Mark all terminals for cleanup (ManualClose prevents respawn).
     for (entity, border) in terminals.iter() {
-        commands
-            .entity(entity)
-            .remove::<Mesh2d>()
-            .remove::<MeshMaterial2d<TerminalMaterial>>()
-            .remove::<Mesh3d>()
-            .remove::<MeshMaterial3d<TerminalMaterial3d>>()
-            .remove::<Terminal3d>()
-            .remove::<TerminalSsboHandle>()
-            .remove::<bevy_terminal::TerminalBorder>();
-
-        // Despawn the border sprite entity if it exists.
         if let Some(border) = border {
             commands.entity(border.0).despawn();
         }
+        commands
+            .entity(entity)
+            .remove::<TerminalClosing>()
+            .insert((TerminalExited { status: None }, ManualClose));
     }
 }
 
@@ -141,7 +136,7 @@ fn enter_2d_mode(mut commands: Commands, mut windows: Query<&mut Window>) {
     commands.spawn((Camera2d, CameraController2d::default(), ModeEntity));
 
     if let Ok(mut window) = windows.single_mut() {
-        window.title = "bevy-terminal demo [2D] — F1 to toggle".into();
+        window.title = "bevy-terminal demo [2D] -- F1 to toggle".into();
     }
 }
 
@@ -150,16 +145,28 @@ fn enter_3d_mode(
     terminals: Query<Entity, With<Terminal>>,
     mut windows: Query<&mut Window>,
 ) {
-    // Spawn camera and lights.
     mode_3d::spawn_3d_camera_and_lights(commands.reborrow());
 
-    // Mark all existing terminals for 3D rendering.
     for entity in terminals.iter() {
         commands.entity(entity).insert(Terminal3d);
     }
 
     if let Ok(mut window) = windows.single_mut() {
-        window.title = "bevy-terminal demo [3D] — F1 to toggle".into();
+        window.title = "bevy-terminal demo [3D] -- F1 to toggle".into();
+    }
+}
+
+fn enter_command_deck(
+    commands: Commands,
+    meshes: ResMut<Assets<Mesh>>,
+    materials: ResMut<Assets<StandardMaterial>>,
+    spawn_writer: MessageWriter<SpawnTerminal>,
+    mut windows: Query<&mut Window>,
+) {
+    mode_command_deck::spawn_command_deck(commands, meshes, materials, spawn_writer);
+
+    if let Ok(mut window) = windows.single_mut() {
+        window.title = "bevy-terminal COMMAND DECK -- F1 to toggle".into();
     }
 }
 
@@ -297,7 +304,6 @@ fn close_button_2d_system(
 #[allow(clippy::type_complexity)]
 fn handle_terminal_close(
     mut transforms: Query<&mut Transform>,
-    // Shell-exit: library added TerminalExited, we need to intercept before cleanup.
     newly_exited: Query<
         Entity,
         (
@@ -307,17 +313,16 @@ fn handle_terminal_close(
             Without<TerminalClosing>,
         ),
     >,
-    // All terminals currently playing their close animation.
     closing_query: Query<
         (Entity, Has<ManualClose>),
         (With<Terminal>, With<TerminalClosing>),
     >,
-    mut anim_timers: Local<Vec<(Entity, f32, f32, f32, bool)>>, // (entity, timer, duration, base_y, is_manual)
+    mut anim_timers: Local<Vec<(Entity, f32, f32, f32, bool)>>,
     time: Res<Time>,
     mut commands: Commands,
     mut spawn_writer: MessageWriter<SpawnTerminal>,
+    state: Res<State<DemoMode>>,
 ) {
-    // 1. Intercept newly exited shell terminals: remove TerminalExited, add TerminalClosing.
     for entity in newly_exited.iter() {
         commands
             .entity(entity)
@@ -325,10 +330,9 @@ fn handle_terminal_close(
             .insert(TerminalClosing);
     }
 
-    // 2. Pick up any TerminalClosing entities that don't have an anim timer yet.
     for (entity, is_manual) in closing_query.iter() {
         if anim_timers.iter().any(|(e, ..)| *e == entity) {
-            continue; // already tracked
+            continue;
         }
         let base_y = transforms
             .get(entity)
@@ -337,7 +341,6 @@ fn handle_terminal_close(
         anim_timers.push((entity, 0.0, 0.15, base_y, is_manual));
     }
 
-    // 3. Tick animations.
     let dt = time.delta_secs();
     let mut finished = Vec::new();
 
@@ -353,20 +356,18 @@ fn handle_terminal_close(
             transform.translation.y = *base_y - SPAWN_SLIDE_OFFSET * ease;
             transform.translation
         } else {
-            // Entity was despawned externally; clean up.
             finished.push(*entity);
             continue;
         };
 
         if t >= 1.0 {
-            // Animation done — re-add TerminalExited so the library cleans up the PTY.
             commands
                 .entity(*entity)
                 .remove::<TerminalClosing>()
                 .insert(TerminalExited { status: None });
 
-            if !*is_manual {
-                // Shell-exit: respawn a replacement terminal at the original position.
+            // Only auto-respawn in 2D/3D modes, not in Command Deck.
+            if !*is_manual && *state.get() != DemoMode::CommandDeck {
                 spawn_writer.write(SpawnTerminal {
                     config: TerminalConfig {
                         cols: GRID_COLS,
@@ -381,7 +382,6 @@ fn handle_terminal_close(
         }
     }
 
-    // 4. Remove finished entries.
     anim_timers.retain(|(e, ..)| !finished.contains(e));
 }
 
@@ -420,6 +420,7 @@ fn update_status_bar(
     let mode = match state.get() {
         DemoMode::Mode2D => "2D",
         DemoMode::Mode3D => "3D",
+        DemoMode::CommandDeck => "COMMAND DECK",
     };
     let focus_str = if focused.is_empty() {
         "none"
@@ -427,10 +428,15 @@ fn update_status_bar(
         "active"
     };
 
+    let controls = match state.get() {
+        DemoMode::CommandDeck => "Right-drag: orbit  |  Scroll: zoom  |  Middle-drag: pan  |  Click: focus  |  F1: toggle mode",
+        _ => "F1: toggle mode  |  Ctrl+Tab: cycle  |  Ctrl+N: new terminal",
+    };
+
     for mut text in status.iter_mut() {
         **text = format!(
-            "Terminals: {}  |  Focus: {}  |  Mode: {}  |  F1 toggle  |  Ctrl+Tab cycle  |  Ctrl+N new",
-            count, focus_str, mode
+            "{}  |  Terminals: {}  |  Focus: {}  |  {}",
+            mode, count, focus_str, controls,
         );
     }
 }

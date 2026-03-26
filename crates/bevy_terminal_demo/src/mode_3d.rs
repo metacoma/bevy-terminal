@@ -107,7 +107,7 @@ fn orbit_rotate_system(
                 if let Some(last) = ctrl.last_cursor_pos {
                     let delta = cursor_pos - last;
                     ctrl.target_yaw -= delta.x * ctrl.rotate_sensitivity;
-                    ctrl.target_pitch += delta.y * ctrl.rotate_sensitivity;
+                    ctrl.target_pitch -= delta.y * ctrl.rotate_sensitivity;
                     // Clamp pitch to avoid flipping (just under 90 degrees).
                     ctrl.target_pitch = ctrl
                         .target_pitch

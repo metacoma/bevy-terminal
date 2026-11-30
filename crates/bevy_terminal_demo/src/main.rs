@@ -396,7 +396,7 @@ fn setup_status_bar(mut commands: Commands) {
     commands.spawn((
         Text::new(""),
         TextFont {
-            font_size: 13.0,
+            font_size: 13.0.into(),
             ..default()
         },
         TextColor(Color::srgba(0.6, 0.65, 0.7, 0.9)),

@@ -2,7 +2,7 @@ use alacritty_terminal::event::WindowSize;
 use alacritty_terminal::event_loop::Msg;
 use alacritty_terminal::grid::Dimensions;
 use bevy::prelude::*;
-use bevy::render::storage::ShaderStorageBuffer;
+use bevy::render::storage::ShaderBuffer;
 use bevy::window::PrimaryWindow;
 
 use crate::components::*;
@@ -51,7 +51,7 @@ pub fn terminal_resize_system(
     instances: Res<TerminalInstances>,
     mut last_window_size: Local<(f32, f32)>,
     atlas: Res<GlyphAtlas>,
-    mut ssbo_assets: ResMut<Assets<ShaderStorageBuffer>>,
+    mut ssbo_assets: ResMut<Assets<ShaderBuffer>>,
     mut materials: ResMut<Assets<TerminalMaterial>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut commands: Commands,
@@ -117,14 +117,14 @@ pub fn terminal_resize_system(
         let empty_cells = vec![PackedCell::default(); total_cells];
         let words: Vec<u32> =
             bytemuck::cast_slice::<PackedCell, u32>(&empty_cells).to_vec();
-        if let Some(ssbo) = ssbo_assets.get_mut(&ssbo_handle.0) {
+        if let Some(mut ssbo) = ssbo_assets.get_mut(&ssbo_handle.0) {
             ssbo.set_data(words);
         }
 
         // 4. Update material params (grid_size, cell_pixel_size).
         let atlas_pixel_w = atlas.atlas_cols as f32 * atlas.metrics.cell_width.ceil();
         let atlas_pixel_h = atlas.atlas_rows as f32 * atlas.metrics.cell_height.ceil();
-        if let Some(mat) = materials.get_mut(&mat_handle.0) {
+        if let Some(mut mat) = materials.get_mut(&mat_handle.0) {
             mat.params.grid_size = UVec2::new(new_cols, new_rows);
             mat.params.cell_pixel_size = Vec2::new(cell_width, cell_height);
             mat.params.atlas_cell_size = Vec2::new(
@@ -136,7 +136,7 @@ pub fn terminal_resize_system(
         // 5. Recreate the mesh quad with new pixel dimensions.
         let pixel_width = new_cols as f32 * cell_width;
         let pixel_height = new_rows as f32 * cell_height;
-        if let Some(mesh) = meshes.get_mut(&mesh_handle.0) {
+        if let Some(mut mesh) = meshes.get_mut(&mesh_handle.0) {
             *mesh = Rectangle::new(pixel_width, pixel_height).into();
         }
 

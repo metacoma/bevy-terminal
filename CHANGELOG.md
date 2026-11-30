@@ -17,8 +17,15 @@
 - Feature flags: `default_font`, `clipboard`, `trace_io`, `serde`
 - Cross-platform: Linux, macOS, Windows (ConPTY)
 
+### Changed
+- Ported to Bevy 0.19:
+  - `ShaderStorageBuffer` renamed to `ShaderBuffer` (`GpuShaderBuffer` rename included)
+  - `Assets::get_mut` now returns `AssetMut`, so mutable asset borrows are explicit
+  - `DirectionalLight`/`PointLight::shadows_enabled` renamed to `shadow_maps_enabled` in the demo
+  - `TextFont::font_size` now uses `FontSize` in the demo
+
 ### Bevy Compatibility
 
 | bevy_terminal | bevy |
 |---------------|------|
-| 0.1           | 0.18 |
+| 0.1           | 0.19 |

@@ -209,7 +209,7 @@ pub fn spawn_3d_camera_and_lights(mut commands: Commands) {
     commands.spawn((
         DirectionalLight {
             illuminance: 2000.0,
-            shadows_enabled: false,
+            shadow_maps_enabled: false,
             ..default()
         },
         Transform::from_rotation(Quat::from_euler(EulerRot::XYZ, -0.7, 0.3, 0.0)),

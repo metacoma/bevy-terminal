@@ -118,7 +118,7 @@ bevy_terminal = { version = "0.1", features = ["serde"] }
 
 | bevy_terminal | bevy |
 |---------------|------|
-| 0.1 | 0.18 |
+| 0.1 | 0.19 |
 
 ## License
 

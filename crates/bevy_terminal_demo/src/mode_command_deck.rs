@@ -259,7 +259,7 @@ pub fn spawn_command_deck(
                 color,
                 intensity: 8000.0,
                 range: 300.0,
-                shadows_enabled: false,
+                shadow_maps_enabled: false,
                 ..default()
             },
             Transform::from_translation(position + Vec3::new(0.0, 50.0, 30.0)),
@@ -290,7 +290,7 @@ pub fn spawn_command_deck(
         commands.spawn((
             Text::new(STATION_NAMES[i]),
             TextFont {
-                font_size: 14.0,
+                font_size: 14.0.into(),
                 ..default()
             },
             TextColor(label_color),

@@ -3,7 +3,7 @@ members = ["crates/bevy_terminal", "crates/bevy_terminal_demo"]
 resolver = "2"
 
 [workspace.dependencies]
-bevy = "0.18"
+bevy = "0.19"
 alacritty_terminal = "0.25"
 crossbeam-channel = "0.5"
 bytemuck = { version = "1.25", features = ["derive"] }

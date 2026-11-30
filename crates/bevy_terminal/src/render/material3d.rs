@@ -1,7 +1,7 @@
 use bevy::pbr::Material;
 use bevy::prelude::*;
 use bevy::render::render_resource::*;
-use bevy::render::storage::ShaderStorageBuffer;
+use bevy::render::storage::ShaderBuffer;
 use bevy::shader::ShaderRef;
 
 use super::material::TerminalRenderParams;
@@ -11,7 +11,7 @@ use super::material::TerminalRenderParams;
 #[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
 pub struct TerminalMaterial3d {
     #[storage(100, read_only)]
-    pub cell_buffer: Handle<ShaderStorageBuffer>,
+    pub cell_buffer: Handle<ShaderBuffer>,
 
     #[texture(101)]
     #[sampler(102)]

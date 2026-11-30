@@ -1,6 +1,6 @@
 use bevy::pbr::MeshMaterial3d;
 use bevy::prelude::*;
-use bevy::render::storage::ShaderStorageBuffer;
+use bevy::render::storage::ShaderBuffer;
 
 use crate::components::*;
 use crate::render::atlas::GlyphAtlas;
@@ -34,7 +34,7 @@ pub fn setup_terminal_mesh(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<TerminalMaterial>>,
-    mut ssbo_assets: ResMut<Assets<ShaderStorageBuffer>>,
+    mut ssbo_assets: ResMut<Assets<ShaderBuffer>>,
     atlas: Res<GlyphAtlas>,
 ) {
     for (entity, dims, cell_data, theme) in query.iter() {
@@ -51,7 +51,7 @@ pub fn setup_terminal_mesh(
             cell_data.cells.clone()
         };
         let words: Vec<u32> = bytemuck::cast_slice::<PackedCell, u32>(&initial_cells).to_vec();
-        let ssbo = ShaderStorageBuffer::from(words);
+        let ssbo = ShaderBuffer::from(words);
         let ssbo_handle = ssbo_assets.add(ssbo);
 
         let atlas_pixel_w = atlas.atlas_cols as f32 * atlas.metrics.cell_width.ceil();
@@ -99,7 +99,7 @@ pub fn setup_terminal_mesh(
 
 /// Component to track the SSBO handle for each terminal.
 #[derive(Component)]
-pub struct TerminalSsboHandle(pub Handle<ShaderStorageBuffer>);
+pub struct TerminalSsboHandle(pub Handle<ShaderBuffer>);
 
 /// System that spawns border sprites for newly meshed terminals (2D only).
 #[allow(clippy::type_complexity)]
@@ -161,18 +161,18 @@ pub fn sync_terminal_to_gpu(
         ),
         (With<Terminal>, Changed<TerminalCellData>),
     >,
-    mut ssbo_assets: ResMut<Assets<ShaderStorageBuffer>>,
+    mut ssbo_assets: ResMut<Assets<ShaderBuffer>>,
     mut materials: ResMut<Assets<TerminalMaterial>>,
     atlas: Res<GlyphAtlas>,
 ) {
     for (cell_data, ssbo_handle, mat_handle) in query.iter() {
-        if let Some(ssbo) = ssbo_assets.get_mut(&ssbo_handle.0) {
+        if let Some(mut ssbo) = ssbo_assets.get_mut(&ssbo_handle.0) {
             let words: Vec<u32> =
                 bytemuck::cast_slice::<PackedCell, u32>(&cell_data.cells).to_vec();
             ssbo.set_data(words);
         }
 
-        if let Some(mat) = materials.get_mut(&mat_handle.0) {
+        if let Some(mut mat) = materials.get_mut(&mat_handle.0) {
             mat.params.cursor_pos = IVec2::new(cell_data.cursor_col, cell_data.cursor_row);
             mat.params.cursor_style = cell_data.cursor_style;
             // Update atlas UV params in case the atlas grew since the material was created.
@@ -194,7 +194,7 @@ pub fn update_terminal_time(
     time: Res<Time>,
 ) {
     for mat_handle in query.iter() {
-        if let Some(mat) = materials.get_mut(&mat_handle.0) {
+        if let Some(mut mat) = materials.get_mut(&mat_handle.0) {
             mat.params.time = time.elapsed_secs();
         }
     }
@@ -214,7 +214,7 @@ pub fn setup_terminal_mesh_3d(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<TerminalMaterial3d>>,
-    mut ssbo_assets: ResMut<Assets<ShaderStorageBuffer>>,
+    mut ssbo_assets: ResMut<Assets<ShaderBuffer>>,
     atlas: Res<GlyphAtlas>,
 ) {
     for (entity, dims, cell_data, theme) in query.iter() {
@@ -229,7 +229,7 @@ pub fn setup_terminal_mesh_3d(
             cell_data.cells.clone()
         };
         let words: Vec<u32> = bytemuck::cast_slice::<PackedCell, u32>(&initial_cells).to_vec();
-        let ssbo = ShaderStorageBuffer::from(words);
+        let ssbo = ShaderBuffer::from(words);
         let ssbo_handle = ssbo_assets.add(ssbo);
 
         let atlas_pixel_w = atlas.atlas_cols as f32 * atlas.metrics.cell_width.ceil();
@@ -286,18 +286,18 @@ pub fn sync_terminal_to_gpu_3d(
         ),
         (With<Terminal>, With<Terminal3d>, Changed<TerminalCellData>),
     >,
-    mut ssbo_assets: ResMut<Assets<ShaderStorageBuffer>>,
+    mut ssbo_assets: ResMut<Assets<ShaderBuffer>>,
     mut materials: ResMut<Assets<TerminalMaterial3d>>,
     atlas: Res<GlyphAtlas>,
 ) {
     for (cell_data, ssbo_handle, mat_handle) in query.iter() {
-        if let Some(ssbo) = ssbo_assets.get_mut(&ssbo_handle.0) {
+        if let Some(mut ssbo) = ssbo_assets.get_mut(&ssbo_handle.0) {
             let words: Vec<u32> =
                 bytemuck::cast_slice::<PackedCell, u32>(&cell_data.cells).to_vec();
             ssbo.set_data(words);
         }
 
-        if let Some(mat) = materials.get_mut(&mat_handle.0) {
+        if let Some(mut mat) = materials.get_mut(&mat_handle.0) {
             mat.params.cursor_pos = IVec2::new(cell_data.cursor_col, cell_data.cursor_row);
             mat.params.cursor_style = cell_data.cursor_style;
             let atlas_pixel_w = atlas.atlas_cols as f32 * atlas.metrics.cell_width.ceil();
@@ -318,7 +318,7 @@ pub fn update_terminal_time_3d(
     time: Res<Time>,
 ) {
     for mat_handle in query.iter() {
-        if let Some(mat) = materials.get_mut(&mat_handle.0) {
+        if let Some(mut mat) = materials.get_mut(&mat_handle.0) {
             mat.params.time = time.elapsed_secs();
         }
     }

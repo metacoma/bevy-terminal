@@ -1,18 +1,18 @@
 use bevy::prelude::*;
 use bevy::render::render_resource::*;
-use bevy::render::storage::ShaderStorageBuffer;
+use bevy::render::storage::ShaderBuffer;
 use bevy::shader::ShaderRef;
 use bevy::sprite_render::Material2d;
 
 /// 2D terminal material implementing [`Material2d`].
 ///
-/// Binds a [`ShaderStorageBuffer`] of
+/// Binds a [`ShaderBuffer`] of
 /// packed cell data, a glyph atlas texture, and uniform render parameters to the
 /// `terminal.wgsl` fragment shader for single-draw-call terminal rendering.
 #[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
 pub struct TerminalMaterial {
     #[storage(0, read_only)]
-    pub cell_buffer: Handle<ShaderStorageBuffer>,
+    pub cell_buffer: Handle<ShaderBuffer>,
 
     #[texture(1)]
     #[sampler(2)]

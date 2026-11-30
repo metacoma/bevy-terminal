@@ -25,7 +25,7 @@
 //!
 //! Each terminal is a Bevy entity with a [`Material2d`](bevy::sprite_render::Material2d)
 //! (or [`Material`](bevy::pbr::Material) for 3D). The fragment shader reads packed cell
-//! data from a [`ShaderStorageBuffer`](bevy::render::storage::ShaderStorageBuffer) and
+//! data from a [`ShaderBuffer`](bevy::render::storage::ShaderBuffer) and
 //! samples a glyph atlas texture, rendering the entire terminal in one draw call.
 //!
 //! The PTY backend runs on a separate thread per terminal, communicating via bounded

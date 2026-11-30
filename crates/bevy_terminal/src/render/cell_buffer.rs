@@ -1,5 +1,5 @@
 /// A single terminal cell packed for GPU consumption.
-/// 16 bytes = 4x u32, aligned for ShaderStorageBuffer.
+/// 16 bytes = 4x u32, aligned for ShaderBuffer.
 ///
 /// Layout:
 ///   Word 0: glyph_atlas_x (u16) | glyph_atlas_y (u16)

@@ -213,25 +213,7 @@ pub fn extract_terminal_state_system(
                 let selection = content.selection;
                 drop(content);
 
-                if lines.is_empty() {
-                    // No damage at all - just update cursor and selection.
-                    // Selection may change without damage (mouse drag), so always recheck.
-                    if selection.is_some() || cell_data.cells.iter().any(|c| c.flags & crate::render::cell_buffer::FLAG_SELECTED as u32 != 0) {
-                        // Clear/set selection flags on existing cells.
-                        for row in 0..num_lines {
-                            for col in 0..num_cols {
-                                let idx = row * num_cols + col;
-                                let point = Point::new(Line(row as i32), Column(col));
-                                let is_selected = selection.as_ref().is_some_and(|s| s.contains(point));
-                                if is_selected {
-                                    cell_data.cells[idx].flags |= crate::render::cell_buffer::FLAG_SELECTED as u32;
-                                } else {
-                                    cell_data.cells[idx].flags &= !(crate::render::cell_buffer::FLAG_SELECTED as u32);
-                                }
-                            }
-                        }
-                    }
-                } else {
+                if !lines.is_empty() {
                     // Partial update: only repack damaged lines by accessing the grid directly.
                     let grid = term.grid();
                     let display_offset = grid.display_offset();
@@ -263,6 +245,24 @@ pub fn extract_terminal_state_system(
 
                     // Fix up WIDE_SPACER atlas coords for damaged lines.
                     fixup_wide_spacer_atlas(&mut cell_data.cells, num_cols);
+                }
+
+                // Selection changes do not damage the terminal. Repacking only
+                // damaged lines would leave stale FLAG_SELECTED bits on the rest
+                // of the grid, so synchronize the selection flags across all cells.
+                if selection.is_some() || cell_data.cells.iter().any(|c| c.flags & crate::render::cell_buffer::FLAG_SELECTED as u32 != 0) {
+                    for row in 0..num_lines {
+                        for col in 0..num_cols {
+                            let idx = row * num_cols + col;
+                            let point = Point::new(Line(row as i32), Column(col));
+                            let is_selected = selection.as_ref().is_some_and(|s| s.contains(point));
+                            if is_selected {
+                                cell_data.cells[idx].flags |= crate::render::cell_buffer::FLAG_SELECTED as u32;
+                            } else {
+                                cell_data.cells[idx].flags &= !(crate::render::cell_buffer::FLAG_SELECTED as u32);
+                            }
+                        }
+                    }
                 }
                 drop(term);
                 cell_data.cursor_col = cursor_col;

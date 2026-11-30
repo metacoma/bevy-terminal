@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use bevy::asset::RenderAssetUsages;
+use bevy::image::ImageSampler;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use cosmic_text::{
@@ -90,7 +91,7 @@ impl GlyphAtlas {
 
         // Create the atlas image filled with transparent black
         let data = vec![0u8; (atlas_pixel_width * atlas_pixel_height * 4) as usize];
-        let image = Image::new(
+        let mut image = Image::new(
             Extent3d {
                 width: atlas_pixel_width,
                 height: atlas_pixel_height,
@@ -101,6 +102,9 @@ impl GlyphAtlas {
             TextureFormat::Rgba8UnormSrgb,
             RenderAssetUsages::all(),
         );
+        // Nearest filtering avoids sampling across tightly packed atlas cells,
+        // which otherwise bleeds neighbouring glyphs into cell edges.
+        image.sampler = ImageSampler::nearest();
 
         let image_handle = images.add(image);
 
@@ -147,7 +151,7 @@ impl GlyphAtlas {
         }
 
         // Pre-render all initial glyphs (regular variant only for Phase 1)
-        let Some(image) = images.get_mut(&image_handle) else {
+        let Some(mut image) = images.get_mut(&image_handle) else {
             log::error!("Failed to retrieve atlas image immediately after creation");
             return atlas;
         };
@@ -158,7 +162,7 @@ impl GlyphAtlas {
                 italic: false,
                 is_wide: false,
             };
-            atlas.rasterize_glyph(key, font_size, image);
+            atlas.rasterize_glyph(key, font_size, &mut image);
         }
 
         atlas
@@ -187,15 +191,18 @@ impl GlyphAtlas {
             return Some(*entry);
         }
 
-        let image = images.get_mut(&self.image_handle)?;
-        if let Some(entry) = self.rasterize_glyph(key, font_size, image) {
-            return Some(entry);
+        // Scope the asset borrow so `images` can be borrowed again for growth.
+        {
+            let mut image = images.get_mut(&self.image_handle)?;
+            if let Some(entry) = self.rasterize_glyph(key, font_size, &mut image) {
+                return Some(entry);
+            }
         }
 
         // Atlas may be full -- try growing it and retrying
         if self.grow_atlas(images) {
-            let image = images.get_mut(&self.image_handle)?;
-            if let Some(entry) = self.rasterize_glyph(key, font_size, image) {
+            let mut image = images.get_mut(&self.image_handle)?;
+            if let Some(entry) = self.rasterize_glyph(key, font_size, &mut image) {
                 return Some(entry);
             }
         }
@@ -370,7 +377,7 @@ impl GlyphAtlas {
             new_pixel_height
         );
 
-        let Some(image) = images.get_mut(&self.image_handle) else {
+        let Some(mut image) = images.get_mut(&self.image_handle) else {
             return false;
         };
 

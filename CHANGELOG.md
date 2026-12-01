@@ -18,6 +18,12 @@
 - Cross-platform: Linux, macOS, Windows (ConPTY)
 
 ### Changed
+- Ported to Bevy 0.20.1:
+  - Shaders migrated from naga_oil `#import` WGSL to WESL (`.wesl`)
+  - WESL imports and material bind-group constants updated for 0.20
+  - `ShaderBuffer::set_data` replaced with `clear` + `extend`
+  - Terminal colors now converted from sRGB to linear in the shader, so
+    output matches the configured theme under Bevy's color pipeline
 - Ported to Bevy 0.19:
   - `ShaderStorageBuffer` renamed to `ShaderBuffer` (`GpuShaderBuffer` rename included)
   - `Assets::get_mut` now returns `AssetMut`, so mutable asset borrows are explicit
@@ -28,4 +34,4 @@
 
 | bevy_terminal | bevy |
 |---------------|------|
-| 0.1           | 0.19 |
+| 0.1           | 0.20.1 |

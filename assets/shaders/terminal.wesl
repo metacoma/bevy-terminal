@@ -1,4 +1,7 @@
-#import bevy_pbr::forward_io::VertexOutput
+import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
+import bevy_render::color_operations::srgb_to_linear;
+@if(SRGB_OUTPUT)
+import bevy_render::color_operations::linear_to_srgb;
 
 struct TerminalRenderParams {
     grid_size: vec2<u32>,
@@ -31,10 +34,10 @@ const FLAG_SELECTED: u32    = 0x0200u;
 const FLAG_UNDERLINE_STYLE_SHIFT: u32 = 10u;
 const FLAG_UNDERLINE_STYLE_MASK: u32  = 0x1C00u;
 
-@group(#{MATERIAL_BIND_GROUP}) @binding(100) var<storage, read> cell_buffer: array<u32>;
-@group(#{MATERIAL_BIND_GROUP}) @binding(101) var glyph_atlas: texture_2d<f32>;
-@group(#{MATERIAL_BIND_GROUP}) @binding(102) var glyph_sampler: sampler;
-@group(#{MATERIAL_BIND_GROUP}) @binding(103) var<uniform> params: TerminalRenderParams;
+@group(constants::MATERIAL_BIND_GROUP) @binding(0) var<storage, read> cell_buffer: array<u32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(1) var glyph_atlas: texture_2d<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(2) var glyph_sampler: sampler;
+@group(constants::MATERIAL_BIND_GROUP) @binding(3) var<uniform> params: TerminalRenderParams;
 
 // Unpack RGBA from a packed u32 (little-endian: R in low bits)
 fn unpack_color(packed: u32) -> vec4<f32> {
@@ -42,7 +45,8 @@ fn unpack_color(packed: u32) -> vec4<f32> {
     let g = f32((packed >> 8u) & 0xFFu) / 255.0;
     let b = f32((packed >> 16u) & 0xFFu) / 255.0;
     let a = f32((packed >> 24u) & 0xFFu) / 255.0;
-    return vec4<f32>(r, g, b, a);
+    // Colors are stored as sRGB bytes; convert to linear for rendering.
+    return vec4<f32>(srgb_to_linear(vec3<f32>(r, g, b)), a);
 }
 
 @fragment
@@ -90,6 +94,11 @@ fn fragment(mesh: VertexOutput) -> @location(0) vec4<f32> {
     }
 
     // Compute atlas UV for glyph sampling.
+    // Wide characters: the glyph is rasterized into a 2-cell-wide atlas slot.
+    // FLAG_WIDE_CHAR (left cell): atlas coords point to the first cell — normal sampling
+    //   maps [0,1] screen -> first atlas cell (left half of glyph). No UV change needed.
+    // FLAG_WIDE_SPACER (right cell): atlas coords are set to glyph_x+1 by the bridge,
+    //   pointing to the second atlas cell (right half of glyph). Normal sampling works.
     let atlas_uv = (vec2<f32>(f32(glyph_x), f32(glyph_y)) + in_cell_uv) * params.atlas_cell_size;
 
     // Sample glyph alpha from the atlas texture
@@ -195,15 +204,25 @@ fn fragment(mesh: VertexOutput) -> @location(0) vec4<f32> {
                 default: {}
             }
             if cursor_alpha > 0.0 {
-                color = mix(color, params.cursor_color, cursor_alpha * params.cursor_color.a);
+                let cursor_color = vec4<f32>(
+                    srgb_to_linear(params.cursor_color.rgb),
+                    params.cursor_color.a,
+                );
+                color = mix(color, cursor_color, cursor_alpha * cursor_color.a);
             }
         }
     }
 
     // Selection overlay
     if (flags & FLAG_SELECTED) != 0u {
-        color = mix(color, params.selection_color, params.selection_color.a);
+        let selection_color = vec4<f32>(
+            srgb_to_linear(params.selection_color.rgb),
+            params.selection_color.a,
+        );
+        color = mix(color, selection_color, selection_color.a);
     }
 
+    @if(SRGB_OUTPUT)
+    color = vec4<f32>(linear_to_srgb(color.rgb), color.a);
     return color;
 }

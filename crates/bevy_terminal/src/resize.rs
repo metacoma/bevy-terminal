@@ -118,7 +118,8 @@ pub fn terminal_resize_system(
         let words: Vec<u32> =
             bytemuck::cast_slice::<PackedCell, u32>(&empty_cells).to_vec();
         if let Some(mut ssbo) = ssbo_assets.get_mut(&ssbo_handle.0) {
-            ssbo.set_data(words);
+            ssbo.clear();
+            ssbo.extend(words);
         }
 
         // 4. Update material params (grid_size, cell_pixel_size).

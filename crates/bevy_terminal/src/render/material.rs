@@ -8,7 +8,7 @@ use bevy::sprite_render::Material2d;
 ///
 /// Binds a [`ShaderBuffer`] of
 /// packed cell data, a glyph atlas texture, and uniform render parameters to the
-/// `terminal.wgsl` fragment shader for single-draw-call terminal rendering.
+/// `terminal.wesl` fragment shader for single-draw-call terminal rendering.
 #[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
 pub struct TerminalMaterial {
     #[storage(0, read_only)]
@@ -49,6 +49,6 @@ pub struct TerminalRenderParams {
 
 impl Material2d for TerminalMaterial {
     fn fragment_shader() -> ShaderRef {
-        "shaders/terminal.wgsl".into()
+        "shaders/terminal.wesl".into()
     }
 }

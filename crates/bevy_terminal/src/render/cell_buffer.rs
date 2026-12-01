@@ -15,7 +15,7 @@ pub struct PackedCell {
     pub bg: u32,
 }
 
-// Cell flag constants — must match the bit layout in terminal.wgsl.
+// Cell flag constants — must match the bit layout in terminal.wesl.
 // Bits 0-9 are individual flags; bits 10-12 encode the underline style.
 
 /// Bold text attribute.

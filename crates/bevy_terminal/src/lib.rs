@@ -2,7 +2,7 @@
 //!
 //! A Bevy plugin for embedding fully functional terminal emulators as entities
 //! in 2D or 3D scenes. Backed by [`alacritty_terminal`] for VT100/xterm
-//! emulation and a custom WGSL shader for single-draw-call GPU rendering.
+//! emulation and a custom WESL shader for single-draw-call GPU rendering.
 //!
 //! ## Quick Start
 //!

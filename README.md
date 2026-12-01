@@ -2,11 +2,11 @@
 
 A Bevy plugin for embedding fully functional terminal emulators as entities in 2D or 3D scenes.
 
-Powered by [alacritty_terminal](https://crates.io/crates/alacritty_terminal) for VT100/xterm emulation and a custom WGSL shader for single-draw-call GPU rendering.
+Powered by [alacritty_terminal](https://crates.io/crates/alacritty_terminal) for VT100/xterm emulation and a custom WESL shader for single-draw-call GPU rendering.
 
 ## Features
 
-- **Single-draw-call rendering** -- each terminal is one quad with a fragment shader that reads packed cell data from a `ShaderStorageBuffer`
+- **Single-draw-call rendering** -- each terminal is one quad with a fragment shader that reads packed cell data from a `ShaderBuffer`
 - **2D and 3D modes** -- `Material2d` for UI overlays, `Material` (PBR) for in-world terminals
 - **Cross-platform PTY** -- Linux, macOS, and Windows (ConPTY) via alacritty_terminal
 - **Glyph atlas** -- cosmic-text rasterization with dynamic growth and 4 font variants (regular, bold, italic, bold-italic)
@@ -84,7 +84,7 @@ SpawnTerminal message
   --> drain_terminal_events_system: polls events, emits TerminalEvent messages
   --> extract_terminal_state_system: locks Term once/frame, packs cells into TerminalCellData
   --> sync_terminal_to_gpu: uploads PackedCell buffer to SSBO
-  --> terminal.wgsl: fragment shader renders all cells in one draw call
+  --> terminal.wesl: fragment shader renders all cells in one draw call
 ```
 
 Each terminal entity carries: `Terminal`, `TerminalBackendId`, `TerminalDimensions`, `TerminalCellData`, `TerminalThemeData`, and a `Material2d` or `Material` mesh.
@@ -118,7 +118,7 @@ bevy_terminal = { version = "0.1", features = ["serde"] }
 
 | bevy_terminal | bevy |
 |---------------|------|
-| 0.1 | 0.19 |
+| 0.1 | 0.20.1 |
 
 ## License
 

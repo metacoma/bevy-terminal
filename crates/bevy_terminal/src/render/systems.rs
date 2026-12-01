@@ -169,7 +169,8 @@ pub fn sync_terminal_to_gpu(
         if let Some(mut ssbo) = ssbo_assets.get_mut(&ssbo_handle.0) {
             let words: Vec<u32> =
                 bytemuck::cast_slice::<PackedCell, u32>(&cell_data.cells).to_vec();
-            ssbo.set_data(words);
+            ssbo.clear();
+            ssbo.extend(words);
         }
 
         if let Some(mut mat) = materials.get_mut(&mat_handle.0) {
@@ -294,7 +295,8 @@ pub fn sync_terminal_to_gpu_3d(
         if let Some(mut ssbo) = ssbo_assets.get_mut(&ssbo_handle.0) {
             let words: Vec<u32> =
                 bytemuck::cast_slice::<PackedCell, u32>(&cell_data.cells).to_vec();
-            ssbo.set_data(words);
+            ssbo.clear();
+            ssbo.extend(words);
         }
 
         if let Some(mut mat) = materials.get_mut(&mat_handle.0) {
